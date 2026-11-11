@@ -39,7 +39,7 @@ All of the configuration lives in `COMPEL.json`, next to the executable. Every s
     | `Instances`                       | how many match servers to run                                             |
     | `WarmInstancesTarget`             | how many match servers to keep ready, while the rest sleep until needed   |
     | `Gateway`                         | the address players reach the match servers at, such as `kongor.net`      |
-    | `MasterServer`                    | where COMPEL finds NEXUS's master server, `api.kongor.net` by default     |
+    | `MasterServer`                    | where COMPEL finds NEXUS's master server, the public one by default       |
     | `Location`                        | the matchmaking region, such as `EU` or `USE`                             |
     | `ServerNamePrefix`                | the match server name, with the instance number added to the end          |
     | `UseProxy`                        | whether to run the UDP proxy, which is on by default                      |
@@ -61,13 +61,13 @@ With the proxy on, players connect to public ports which sit 10000 above the por
 
 With the proxy off, the match server ports are the public ports, and the ping port is `11234`. Either way, the public ports are the ones which need to be reachable from the internet, for example through Pangolin, as described in the [Steps And Configuration](/docs/infrastructure/self-hosting-behind-vps/steps-and-configuration#raw-tcp-and-udp-ports) section.
 
-The match server manager uses one more port, on the local machine only, which moves with `PortRangeOffset` like the others. It needs no forwarding.
+The match server manager uses one more port, on the local machine only, which moves like the others with `PortRangeOffset`, a setting that moves every port COMPEL plans. It needs no forwarding.
 
 ## Running Apart From NEXUS
 
 `Gateway` is only the address players reach the match servers at, and `MasterServer` is where COMPEL and the match server manager find NEXUS's master server. COMPEL checks that `MasterServer` answers when it starts, and does not start when it does not. A local set-up sets both: `Gateway` to `localhost`, and `MasterServer` to the local NEXUS.
 
-COMPEL may run on another machine than NEXUS, or in another container. NEXUS hands its chat server's host to the match server manager after login, as `ChatServer:Host` in the application host settings, so that host must be an address which COMPEL's machine can reach. A host such as `localhost` leaves every match server unregistered. When both run on one machine, nothing changes.
+COMPEL may run on another machine than NEXUS, or in another container. NEXUS hands its chat server's host to the match server manager after login, as `ChatServer:Host` in the application host settings, so that host must be an address which COMPEL's machine or container can reach. A host such as `localhost` leaves every match server unregistered. When both run directly on one machine, outside containers, nothing changes.
 
 ## Control Plane
 
