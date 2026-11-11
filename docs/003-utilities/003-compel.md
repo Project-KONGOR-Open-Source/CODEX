@@ -24,17 +24,13 @@ COMPEL is the Heroes Of Newerth match server launcher for Project KONGOR. It run
 
 Get the latest release for your platform from [GitHub](https://github.com/Project-KONGOR-Open-Source/COMPEL/releases), and extract it into its own directory. Each release comes with a default `COMPEL.json` already in place. Fill in at least the user name and password of the host account, then run COMPEL. On the first run, it sets up the match server distribution in the same directory.
 
-:::warning
-    On Windows, COMPEL must be installed in a directory whose full path contains a space, for example `C:\HoN Match Server`. The match server manager starts each match server from an unquoted path, and without a space in it, the match servers start up as game clients instead. COMPEL refuses to start from such a directory. This does not apply on Linux.
-:::
-
-COMPEL does not need elevated privileges, but it does need write access to its own directory. The match server manager and the match servers write their logs and replays to a user folder, `HON` on Windows and `.HON` on Linux, in the user's profile or home directory, or in the directory which `RuntimeArtefactsPath` names. COMPEL creates it if it does not exist.
+COMPEL does not need elevated privileges, but it does need write access to its own directory. The match server manager and the match servers write their logs and replays to a user folder, `HON` on Windows and `.HON` on Linux, in the user's profile or home directory, or in the directory which `RuntimeArtefactsPath` names. COMPEL creates it if it does not exist, and passes it to the match server manager, which passes it on to the match servers.
 
 Before it starts the match server manager, COMPEL runs the distribution's prerequisites check, `hon_check`, once. When anything the match servers need from the operating system is missing, it logs what is missing and how to install it, and does not start the manager; it also does not start the manager when the check itself cannot run, and logs why. After installing what was missing, restart COMPEL.
 
 ## Configuration
 
-All of the configuration lives in `COMPEL.json`, next to the executable. Every setting comes with its own description in the file, and COMPEL checks all of them on start-up and reports any problems together. The most important ones are the following:
+All of the configuration lives in `COMPEL.json`, next to the executable. Every setting comes with its own description in the file, and COMPEL checks all of them on start-up and reports any problems together. The server name and the password may hold any character, and the user name may hold the characters which NEXUS allows in account names. The most important settings are the following:
 
 <div align="center">
     | Setting                           | Purpose                                                                   |
@@ -42,7 +38,8 @@ All of the configuration lives in `COMPEL.json`, next to the executable. Every s
     | `UserName` / `Password`           | credentials of the Project KONGOR account which hosts the match servers   |
     | `Instances`                       | how many match servers to run                                             |
     | `WarmInstancesTarget`             | how many match servers to keep ready, while the rest sleep until needed   |
-    | `Gateway`                         | the public address of the match servers, such as `kongor.net`             |
+    | `Gateway`                         | the address players reach the match servers at, such as `kongor.net`      |
+    | `MasterServer`                    | where COMPEL finds NEXUS's master server, `api.kongor.net` by default     |
     | `Location`                        | the matchmaking region, such as `EU` or `USE`                             |
     | `ServerNamePrefix`                | the match server name, with the instance number added to the end          |
     | `UseProxy`                        | whether to run the UDP proxy, which is on by default                      |
@@ -63,6 +60,14 @@ With the proxy on, players connect to public ports which sit 10000 above the por
 </div>
 
 With the proxy off, the match server ports are the public ports, and the ping port is `11234`. Either way, the public ports are the ones which need to be reachable from the internet, for example through Pangolin, as described in the [Steps And Configuration](/docs/infrastructure/self-hosting-behind-vps/steps-and-configuration#raw-tcp-and-udp-ports) section.
+
+The match server manager uses one more port, on the local machine only, which moves with `PortRangeOffset` like the others. It needs no forwarding.
+
+## Running Apart From NEXUS
+
+`Gateway` is only the address players reach the match servers at, and `MasterServer` is where COMPEL and the match server manager find NEXUS's master server. COMPEL checks that `MasterServer` answers when it starts, and does not start when it does not. A local set-up sets both: `Gateway` to `localhost`, and `MasterServer` to the local NEXUS.
+
+COMPEL may run on another machine than NEXUS, or in another container. NEXUS hands its chat server's host to the match server manager after login, as `ChatServer:Host` in the application host settings, so that host must be an address which COMPEL's machine can reach. A host such as `localhost` leaves every match server unregistered. When both run on one machine, nothing changes.
 
 ## Control Plane
 

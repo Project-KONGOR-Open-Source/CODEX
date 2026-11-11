@@ -427,7 +427,9 @@ NEXUS needs an email service in production, for verifying email addresses and re
 
 With the VPS, Newt, and the email service in place, the last step is to run the services themselves on the home lab: [NEXUS](/docs/services/landing-page) for the master server, chat server, and user portal, and [COMPEL](/docs/utilities/compel) for the match servers. Once they are running, they are reachable through the sub-domains and ports set up in Pangolin, and players can connect by pointing [WILLOWMAKER](/docs/utilities/willowmaker) at the public host name.
 
-For COMPEL, make sure that `UseProxy` is set to `true` and that `Gateway` is set to the public domain (`kongor.net` in our case), so that the match servers advertise the public address and the proxy ports which Pangolin forwards.
+For COMPEL, make sure that `UseProxy` is set to `true` and that `Gateway` is set to the public domain (`kongor.net` in our case), so that the match servers advertise the public address and the proxy ports which Pangolin forwards. `Gateway` is only the address players reach the match servers at, while `MasterServer` is where COMPEL finds NEXUS's master server, `api.kongor.net` by default, which is the public sub-domain Pangolin exposes for it.
+
+NEXUS and COMPEL do not have to run on the same machine. When COMPEL runs on another machine, or in another container, NEXUS's chat server host (`ChatServer:Host` in NEXUS's application host settings) must be an address which COMPEL's machine can reach, because NEXUS hands it to the match server manager after login. A host such as `localhost` leaves every match server unregistered.
 
 :::info
     For a guide on running NEXUS, please refer to the [Self-Hosting Locally](/docs/services/self-hosting-locally/resolve-dependencies) section.
