@@ -67,7 +67,7 @@ The ports above are the defaults. To run a second COMPEL installation on the sam
 
 ## Running Apart From NEXUS
 
-`Gateway` is only the address players reach the match servers at, and `MasterServer` is where COMPEL and the match server manager find NEXUS's master server. COMPEL checks that `MasterServer` answers when it starts, and does not start when it does not. A local set-up sets both: `Gateway` to `localhost`, and `MasterServer` to the local NEXUS.
+`Gateway` is only the address players reach the match servers at, and `MasterServer` is where COMPEL and the match server manager find NEXUS's master server. COMPEL checks that `MasterServer` answers when it starts, and does not start when it does not. For a local setup, set `Gateway` and `MasterServer` to the local host's addresses.
 
 COMPEL may run on another machine than NEXUS, or in another container. NEXUS hands its chat server's host to the match server manager after login, as `ChatServer:Host` in the application host settings, so that host must be an address which COMPEL's machine or container can reach. A connection which cannot be established leaves every match server unauthenticated and therefore unregistered. When both run directly on one machine, outside containers, nothing changes.
 
