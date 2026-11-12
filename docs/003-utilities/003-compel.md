@@ -26,7 +26,7 @@ Get the latest release for your platform from [GitHub](https://github.com/Projec
 
 COMPEL does not need elevated privileges, but it does need write access to its own directory. The match server manager and the match servers write their logs and replays to a user directory, `HON` on Windows and `.HON` on Linux, in the user's profile or home directory, or in the directory which `RuntimeArtefactsPath` names. COMPEL creates it if it does not exist, and passes it to the match server manager, which passes it on to the match servers.
 
-Before it starts the match server manager, COMPEL runs the distribution's prerequisites check, `hon_check`, once. When anything the match servers need from the operating system is missing, it logs what is missing and how to install it, and does not start the manager; it also does not start the manager when the check itself cannot run, and logs why. After installing what was missing, restart COMPEL.
+Before it starts the match server manager, COMPEL runs the distribution's prerequisites check, `hon_check`, once. When anything the match servers need from the operating system is missing, it logs what is missing and how to install it, and does not start the match server manager; it also does not start the match server manager when the check itself cannot run, and logs why. After installing what was missing, restart COMPEL.
 
 ## Configuration
 
@@ -63,7 +63,7 @@ With the proxy off, the match server ports are the public ports, and the ping po
 
 The match server manager also listens on a TCP port of its own, `1135`. Each match server connects to it from the same machine, to register and report its state, and the match server manager sends it commands over that connection. Nothing outside the machine connects to it, so it needs no forwarding.
 
-The ports above are the defaults. To run a second COMPEL installation on the same machine, set `PortRangeOffset` in its `COMPEL.json`: the offset is added to every port in this section, the match server manager's included. Use an offset larger than the first installation's `Instances`, so that the second installation's ping port, which comes first, stays clear of the first installation's match server ports.
+The ports above are the defaults. To run a second COMPEL installation on the same machine, set `PortRangeOffset` in its `COMPEL.json`: the offset is added to every port in this section, the match server manager's included. Use an offset larger than the first installation's `Instances`, so that the second installation's ping port, which comes first, stays clear of the first installation's match server ports. The second installation also needs its own host account, because NEXUS tells match server managers and match servers apart by their host account, so two installations which share one replace each other's sessions; its own `ControlPlanePort`, the control plane's port described below, which the offset does not move; and its own `RuntimeArtefactsPath`, because with the default both installations write into the same user directory and their logs overwrite each other.
 
 ## Running Apart From NEXUS
 
@@ -73,6 +73,6 @@ COMPEL may run on another machine than NEXUS, or in another container. NEXUS han
 
 ## Control Plane
 
-COMPEL listens for HTTP requests on port `8080` by default. The `/ping`, `/health`, and `/alive` endpoints are open, and are used for latency and health checks. The management endpoints, which report the status and can trigger a synchronisation, start, stop, or restart match servers, or restart the proxy, all require the `ControlPlaneAuthenticationToken` as a bearer token.
+COMPEL listens for HTTP requests on `ControlPlanePort`, `8080` by default. The `/ping`, `/health`, and `/alive` endpoints are open, and are used for latency and health checks. The management endpoints, which report the status and can trigger a synchronisation, start, stop, or restart match servers, or restart the proxy, all require the `ControlPlaneAuthenticationToken` as a bearer token.
 
 COMPEL logs to the console and to a `COMPEL.log` file next to the executable.
