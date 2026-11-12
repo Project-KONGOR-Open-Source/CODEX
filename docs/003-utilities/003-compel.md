@@ -61,7 +61,9 @@ With the proxy on, players connect to public ports which sit 10000 above the por
 
 With the proxy off, the match server ports are the public ports, and the ping port is `11234`. Either way, the public ports are the ones which need to be reachable from the internet, for example through Pangolin, as described in the [Steps And Configuration](/docs/infrastructure/self-hosting-behind-vps/steps-and-configuration#raw-tcp-and-udp-ports) section.
 
-The match server manager uses one more port, on the local machine only, which moves like the others with `PortRangeOffset`, a setting that moves every port COMPEL plans. It needs no forwarding.
+The match server manager also listens on a TCP port of its own, `1135`. Each match server connects to it from the same machine, to register with the manager and report its state, and the manager sends the match server its commands over that connection. Nothing outside the machine connects to it, so it needs no forwarding.
+
+The ports above are the defaults. To run a second COMPEL installation on the same machine, set `PortRangeOffset` in its `COMPEL.json`: the offset is added to every port in this section, the manager's included. Use an offset larger than the first installation's `Instances`, so that the second installation's ping port, which comes first, stays clear of the first installation's game ports.
 
 ## Running Apart From NEXUS
 
