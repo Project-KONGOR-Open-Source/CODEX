@@ -39,7 +39,7 @@ All of the configuration lives in `COMPEL.json`, next to the executable. Every s
     | `Instances`                       | how many match servers to run                                             |
     | `WarmInstancesTarget`             | how many match servers to keep ready, while the rest sleep until needed   |
     | `Gateway`                         | the address players reach the match servers at, such as `kongor.net`      |
-    | `MasterServer`                    | where COMPEL finds NEXUS's master server, the public one by default       |
+    | `MasterServer`                    | where COMPEL finds NEXUS's master server, `api.kongor.net` by default     |
     | `Location`                        | the matchmaking region, such as `EU` or `USE`                             |
     | `ServerNamePrefix`                | the match server name, with the instance number added to the end          |
     | `UseProxy`                        | whether to run the UDP proxy, which is on by default                      |
