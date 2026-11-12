@@ -24,7 +24,7 @@ COMPEL is the Heroes Of Newerth match server launcher for Project KONGOR. It run
 
 Get the latest release for your platform from [GitHub](https://github.com/Project-KONGOR-Open-Source/COMPEL/releases), and extract it into its own directory. Each release comes with a default `COMPEL.json` already in place. Fill in at least the user name and password of the host account, then run COMPEL. On the first run, it sets up the match server distribution in the same directory.
 
-COMPEL does not need elevated privileges, but it does need write access to its own directory. The match server manager and the match servers write their logs and replays to a user folder, `HON` on Windows and `.HON` on Linux, in the user's profile or home directory, or in the directory which `RuntimeArtefactsPath` names. COMPEL creates it if it does not exist, and passes it to the match server manager, which passes it on to the match servers.
+COMPEL does not need elevated privileges, but it does need write access to its own directory. The match server manager and the match servers write their logs and replays to a user directory, `HON` on Windows and `.HON` on Linux, in the user's profile or home directory, or in the directory which `RuntimeArtefactsPath` names. COMPEL creates it if it does not exist, and passes it to the match server manager, which passes it on to the match servers.
 
 Before it starts the match server manager, COMPEL runs the distribution's prerequisites check, `hon_check`, once. When anything the match servers need from the operating system is missing, it logs what is missing and how to install it, and does not start the manager; it also does not start the manager when the check itself cannot run, and logs why. After installing what was missing, restart COMPEL.
 
