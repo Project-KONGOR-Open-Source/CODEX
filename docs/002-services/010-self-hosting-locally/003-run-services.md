@@ -42,6 +42,6 @@ dotnet run --project ASPIRE.ApplicationHost --launch-profile "ASPIRE.Application
 With NEXUS running locally, the launchers can be pointed at it:
 
 - **WILLOWMAKER**: pick `localhost:5555` as the master server, and `localhost:5555/cdn` as the CDN
-- **COMPEL**: set `Gateway` to `localhost`, and `CDN` to `localhost:5555/cdn`
+- **COMPEL**: set `Gateway` to `localhost`, `MasterServer` to `localhost:5555`, and `CDN` to `localhost:5555/cdn`
 
 See [WILLOWMAKER](/docs/utilities/willowmaker) and [COMPEL](/docs/utilities/compel) for more details.

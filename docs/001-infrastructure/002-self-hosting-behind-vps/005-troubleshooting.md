@@ -37,6 +37,8 @@ slug: ./troubleshooting
 **Match Servers Not Joinable**
 - make sure that COMPEL has `UseProxy` set to `true`, so that the public ports are the ones which Pangolin forwards (`21234` and up)
 - check that `Gateway` in COMPEL's configuration is set to the public domain, and not to `localhost` or a local network address
+- check that `MasterServer` in COMPEL's configuration names the master server which NEXUS serves, since COMPEL keeps waiting at start-up, and logs so, until it gets an answer from it
+- when COMPEL runs on another machine or in another container than NEXUS, check that `ChatServer:Host` in NEXUS's application host settings is an address which COMPEL's machine or container can reach
 - verify that every match server has both a game port and a voice port resource in Pangolin, using UDP
 
 **Certificate Generation Failures**
