@@ -64,7 +64,7 @@ With the proxy off, the match server ports are the public ports, and the ping po
 
 The match server manager also listens on a TCP port of its own, `1135`. Each match server connects to it from the same machine, to register and report its state, and the match server manager sends it commands over that connection. Nothing outside the machine connects to it, so it needs no forwarding.
 
-The ports above are the defaults. To run a second COMPEL installation on the same machine, set `PortRangeOffset` in its `COMPEL.json`: the offset is added to every port in this section, the match server manager's included. Use an offset larger than the first installation's `Instances`, so that the second installation's ping port, which comes first, stays clear of the first installation's match server ports. The second installation also needs its own host account, because NEXUS tells match server managers and match servers apart by their host account, so two installations which share one replace each other's sessions; its own `ManagementInterfacePort`, the management interface's port described below, which the offset does not move; and its own `RuntimeArtefactsPath`, because with the default both installations write into the same user directory and their logs overwrite each other. Each installation runs from its own directory. Nothing checks either of the last two settings.
+The ports above are the defaults. To run a second COMPEL installation on the same machine, set `PortRangeOffset` in its `COMPEL.json`: the offset is added to every port in this section, the match server manager's included. Use an offset larger than the first installation's `Instances`, so that the second installation's ping port, which comes first, stays clear of the first installation's match server ports. The second installation also needs its own host account, because NEXUS tells match server managers and match servers apart by their host account, so two installations which share one replace each other's sessions; its own `ManagementInterfacePort`, the management interface's port described below, which the offset does not move; and its own `RuntimeArtefactsPath`, because with the default both installations write into the same user directory and their logs overwrite each other. Each installation runs from its own directory. Nothing checks `ManagementInterfacePort` or `RuntimeArtefactsPath`.
 
 ## Running Apart From NEXUS
 
@@ -82,7 +82,7 @@ Ctrl+C, Ctrl+Break, closing the console window, and a stop signal all stop COMPE
 
 On Windows, COMPEL must run in a console, and running it without one is not supported. On Linux, stop signals need no terminal.
 
-While any match server of the installation runs, COMPEL skips its synchronisation at start-up and its check for a newer COMPEL, logs that it did, and refuses a synchronisation requested through the management interface, so that the match server manager and every match server run one build. The update waits for the next stop and start.
+While any match server of the installation runs, COMPEL skips its synchronisation at start-up and its check for a newer COMPEL, logs that it did, and refuses a synchronisation requested through the management interface, after it waits for any stop in progress to finish, so that the match server manager and every match server run one build. The update waits for the next stop and start.
 
 ## Management Interface
 
