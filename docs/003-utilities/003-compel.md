@@ -14,10 +14,11 @@ COMPEL is the Heroes Of Newerth match server launcher for Project KONGOR. It run
 
 - keeps the match server distribution up to date from the CDN, synchronising only what has changed, and gives its programs the execute permission on Linux
 - checks that the system has everything the match servers need, before it starts the match server manager for the first time
-- starts the match server manager, which runs the match servers, and restarts it if it exits unexpectedly
+- starts the match server manager, which runs the match servers, and starts it again if it crashes, without ending the matches in progress
+- keeps itself running with the Uptime Sentry Service, which starts it again if it crashes
 - runs a UDP proxy in front of the match servers, which forwards the public game and voice ports to the match servers, and checks every client with the challenge protocol which the game expects on those ports
 - answers the server list pings, so that players can see the match servers and their latency in game
-- exposes an HTTP control plane, for health checks and remote management
+- exposes an HTTP management interface, for health checks and remote management
 - checks for new releases, and updates itself
 
 ## Installing
@@ -33,18 +34,18 @@ Before it starts the match server manager, COMPEL runs the distribution's prereq
 All of the configuration lives in `COMPEL.json`, next to the executable. Every setting comes with its own description in the file, and COMPEL checks all of them on start-up and reports any problems together. The server name and the password may hold any character, and the user name may hold the characters which NEXUS allows in account names. The most important settings are the following:
 
 <div align="center">
-    | Setting                           | Purpose                                                                   |
-    |:---------------------------------:|:-------------------------------------------------------------------------:|
-    | `UserName` / `Password`           | credentials of the Project KONGOR account which hosts the match servers   |
-    | `Instances`                       | how many match servers to run                                             |
-    | `WarmInstancesTarget`             | how many match servers to keep ready, while the rest sleep until needed   |
-    | `Gateway`                         | the address players reach the match servers at, such as `kongor.net`      |
-    | `MasterServer`                    | where COMPEL finds NEXUS's master server, `api.kongor.net` by default     |
-    | `Location`                        | the matchmaking region, such as `EU`, or `NEWERTH` for every region       |
-    | `ServerNamePrefix`                | the match server name, with the instance number added to the end          |
-    | `UseProxy`                        | whether to run the UDP proxy, which is on by default                      |
-    | `CDN`                             | the CDN to synchronise from, `cdn.kongor.net` by default                  |
-    | `ControlPlaneAuthenticationToken` | the token for the management endpoints, which are disabled if left unset  |
+    | Setting                                  | Purpose                                                                   |
+    |:----------------------------------------:|:-------------------------------------------------------------------------:|
+    | `UserName` / `Password`                  | credentials of the Project KONGOR account which hosts the match servers   |
+    | `Instances`                              | how many match servers to run                                             |
+    | `WarmInstancesTarget`                    | how many match servers to keep ready, while the rest sleep until needed   |
+    | `Gateway`                                | the address players reach the match servers at, such as `kongor.net`      |
+    | `MasterServer`                           | where COMPEL finds NEXUS's master server, `api.kongor.net` by default     |
+    | `Location`                               | the matchmaking region, such as `EU`, or `NEWERTH` for every region       |
+    | `ServerNamePrefix`                       | the match server name, with the instance number added to the end          |
+    | `UseProxy`                               | whether to run the UDP proxy, which is on by default                      |
+    | `CDN`                                    | the CDN to synchronise from, `cdn.kongor.net` by default                  |
+    | `ManagementInterfaceAuthenticationToken` | the token for the management endpoints, which are disabled if left unset  |
 </div>
 
 ## Ports
@@ -63,7 +64,7 @@ With the proxy off, the match server ports are the public ports, and the ping po
 
 The match server manager also listens on a TCP port of its own, `1135`. Each match server connects to it from the same machine, to register and report its state, and the match server manager sends it commands over that connection. Nothing outside the machine connects to it, so it needs no forwarding.
 
-The ports above are the defaults. To run a second COMPEL installation on the same machine, set `PortRangeOffset` in its `COMPEL.json`: the offset is added to every port in this section, the match server manager's included. Use an offset larger than the first installation's `Instances`, so that the second installation's ping port, which comes first, stays clear of the first installation's match server ports. The second installation also needs its own host account, because NEXUS tells match server managers and match servers apart by their host account, so two installations which share one replace each other's sessions; its own `ControlPlanePort`, the control plane's port described below, which the offset does not move; and its own `RuntimeArtefactsPath`, because with the default both installations write into the same user directory and their logs overwrite each other.
+The ports above are the defaults. To run a second COMPEL installation on the same machine, set `PortRangeOffset` in its `COMPEL.json`: the offset is added to every port in this section, the match server manager's included. Use an offset larger than the first installation's `Instances`, so that the second installation's ping port, which comes first, stays clear of the first installation's match server ports. The second installation also needs its own host account, because NEXUS tells match server managers and match servers apart by their host account, so two installations which share one replace each other's sessions; its own `ManagementInterfacePort`, the management interface's port described below, which the offset does not move; and its own `RuntimeArtefactsPath`, because with the default both installations write into the same user directory and their logs overwrite each other. Each installation runs from its own directory. Nothing checks either of the last two settings.
 
 ## Running Apart From NEXUS
 
@@ -71,8 +72,20 @@ The ports above are the defaults. To run a second COMPEL installation on the sam
 
 COMPEL may run on another machine than NEXUS, or in another container. NEXUS hands its chat server's host to the match server manager after login, as `ChatServer:Host` in the application host settings, so that host must be an address which COMPEL's machine or container can reach. A connection which cannot be established leaves every match server unauthenticated and therefore unregistered. When both run directly on one machine, outside containers, nothing changes.
 
-## Control Plane
+## Crashes And Stopping
 
-COMPEL listens for HTTP requests on `ControlPlanePort`, `8080` by default. The `/ping`, `/health`, and `/alive` endpoints are open, and are used for latency and health checks. The management endpoints, which report the status and can trigger a synchronisation, start, stop, or restart match servers, or restart the proxy, all require the `ControlPlaneAuthenticationToken` as a bearer token.
+COMPEL starts as two processes in one console window. Running its executable starts the Uptime Sentry Service, which starts the real COMPEL as its child, in the same terminal, and waits for it.
+
+If the match server manager crashes, no match ends. COMPEL starts a new match server manager by itself, which takes back the match servers that are still running, so their matches carry on and their players can rejoin. If COMPEL itself crashes, no match ends either: the Uptime Sentry Service starts COMPEL again, and the new COMPEL takes the matches back in the same way. The service writes one line to the terminal and to `COMPEL.log` each time it does so. COMPEL keeps the console log of a crashed match server manager under a name with the time of the crash, and keeps only the most recent ones.
+
+Ctrl+C, Ctrl+Break, closing the console window, and a stop signal all stop COMPEL, and a stop ends everything: the match server manager, every match server, including the matches in progress, and the Uptime Sentry Service. COMPEL stops the installation in this order: it asks the match server manager to quit, kills it if it does not, and then ends every process of the installation that is left. Killing the Uptime Sentry Service by force is not supported.
+
+On Windows, COMPEL must run in a console, and running it without one is not supported. On Linux, stop signals need no terminal.
+
+While any match server of the installation runs, COMPEL skips its synchronisation at start-up and its check for a newer COMPEL, logs that it did, and refuses a synchronisation requested through the management interface, so that the match server manager and every match server run one build. The update waits for the next stop and start.
+
+## Management Interface
+
+COMPEL listens for HTTP requests on `ManagementInterfacePort`, which `COMPEL.json` sets. The `/ping`, `/health`, and `/alive` endpoints are open, and are used for latency and health checks. The management endpoints, which report the status and can trigger a synchronisation, start, stop, or restart match servers, or restart the proxy, all require the `ManagementInterfaceAuthenticationToken` as a bearer token.
 
 COMPEL logs to the console and to a `COMPEL.log` file next to the executable.
