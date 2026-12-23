@@ -118,7 +118,7 @@ For reference, this is the `docker-compose.yml` which we use, with five match se
 name: pangolin
 services:
   pangolin:
-    image: docker.io/fosrl/pangolin:1.24.0
+    image: docker.io/fosrl/pangolin:1.28.3
     container_name: pangolin
     restart: unless-stopped
     volumes:
@@ -130,7 +130,7 @@ services:
       retries: 15
 
   gerbil:
-    image: docker.io/fosrl/gerbil:1.5.2
+    image: docker.io/fosrl/gerbil:1.6.1
     container_name: gerbil
     restart: unless-stopped
     depends_on:
@@ -167,7 +167,7 @@ services:
       - 21435-21439:21435-21439/udp
 
   traefik:
-    image: docker.io/traefik:v3.7.14
+    image: docker.io/traefik:v3.7.23
     container_name: traefik
     restart: unless-stopped
     network_mode: service:gerbil # Ports Appear On The Gerbil Service
@@ -511,21 +511,21 @@ NEXUS and COMPEL do not have to run on the same machine. When COMPEL runs on ano
 
 Pangolin, Gerbil, Traefik, and the Badger plugin should be updated from time to time, to pick up bug fixes, security patches, and new features. The official update process is the following:
 
-1. Back up the `config` directory and `docker-compose.yml`.
-2. Stop the Docker stack with `sudo docker compose down`.
-3. Find the latest stable releases of [Pangolin](https://github.com/fosrl/pangolin/releases), [Gerbil](https://github.com/fosrl/gerbil/releases), [Badger](https://github.com/fosrl/badger/releases), and [Traefik](https://github.com/traefik/traefik/releases), and read the release notes.
-4. In `docker-compose.yml`, update the image version of each container.
-5. In `config/traefik/traefik_config.yml`, update the Badger plugin version:
+1. Find the latest stable releases of [Pangolin](https://github.com/fosrl/pangolin/releases), [Gerbil](https://github.com/fosrl/gerbil/releases), [Badger](https://github.com/fosrl/badger/releases), and [Traefik](https://github.com/traefik/traefik/releases), and read the release notes.
+2. Pull the new Docker images with `sudo docker pull`, for example `sudo docker pull docker.io/fosrl/pangolin:{version}`. Everything keeps running in the meantime, which makes the interruption shorter.
+3. Stop the Docker stack with `sudo docker compose down`.
+4. Back up the `config` directory and `docker-compose.yml`. Pangolin changes its database all the time, so the copy is only reliable while the stack is stopped.
+5. In `docker-compose.yml`, update the image version of each container.
+6. In `config/traefik/traefik_config.yml`, update the Badger plugin version:
 
 ```yaml
 experimental:
   plugins:
     badger:
       moduleName: "github.com/fosrl/badger"
-      version: "v1.7.0"
+      version: "v1.8.0"
 ```
 
-6. Pull the new Docker images with `sudo docker compose pull`.
 7. Start the Docker stack with `sudo docker compose up --detach`, and follow the logs with `sudo docker compose logs --follow` until Pangolin reports that all migrations completed successfully.
 
 When Pangolin is more than one release behind, it should be updated one minor release at a time, repeating the steps above for each one, rather than jumping straight to the latest release. The release notes also say when a release needs a newer Gerbil or Badger, which Pangolin's migrations do not always take care of.
@@ -535,7 +535,7 @@ When Pangolin is more than one release behind, it should be updated one minor re
 :::
 
 :::tip[VERIFICATION]
-    After updating, check that all containers are running with `sudo docker ps`, and that the site and its resources still show as online in the Pangolin dashboard.
+    After updating, check with `sudo docker ps` that all containers are running and that `pangolin` is healthy, and with `sudo docker compose logs traefik` that the plugins are loaded. Then open the site and its resources in the Pangolin dashboard, and check that they still show as online. A running container alone proves little, because Pangolin keeps running after a failed migration, while Gerbil and Traefik wait for it.
 :::
 
 More information on the update process is available at this official resource: [https://docs.pangolin.net/self-host/how-to-update](https://docs.pangolin.net/self-host/how-to-update).
@@ -543,6 +543,8 @@ More information on the update process is available at this official resource: [
 :::warning
     Always back up the `config` directory before updating. It holds Pangolin's database and configuration, and Pangolin cannot be downgraded once its database has been migrated, so the backup is the only way back if anything goes wrong.
 :::
+
+To go back to the version before the update, stop the Docker stack, move the updated `config` directory and `docker-compose.yml` aside, put the backup in their place, and start the stack again. Changes which were made in the dashboard since the update are lost. If the site does not show as online after a minute, restart Newt on the home lab.
 
 ### Updating Newt
 
