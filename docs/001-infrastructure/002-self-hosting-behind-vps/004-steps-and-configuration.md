@@ -375,19 +375,19 @@ The Project KONGOR setup uses the following resources:
     | Match Server UDP #01 ... #05 Voice | UDP      | `192.168.0.10:21435 ... 21439` | `21435 ... 21439`           |
 </div>
 
-In the table above, `192.168.0.10` is the home lab's address on the local network. Newt reaches the targets over the local network, so it can run on the same machine as the services or on any other machine on the same network, although HTTPS for the master server needs it on the same machine as NEXUS, as described in the [HTTPS For The Master Server](#https-for-the-master-server) section. The API and the user portal are served by NEXUS, the chat server ports by NEXUS's chat server, and the match server ports by COMPEL's proxy.
+In the table above, `192.168.0.10` is the home lab's address on the local network. Newt reaches the targets over the local network. It needs to run on the same machine as NEXUS, as described in the [Newt](#newt) section, while COMPEL can run on any other machine on the same network. The API and the user portal are served by NEXUS, the chat server ports by NEXUS's chat server, and the match server ports by COMPEL's proxy.
 
 :::note
     **Enable TLS** is turned on for the API and for the user portal, so Pangolin gets a Let's Encrypt certificate for `api.kongor.net` and for `portal.kongor.net` automatically. The API's target uses plain HTTP because that is what the master server listens on, and the user portal's target uses HTTPS because the portal itself listens on HTTPS.
 :::
 
 :::tip[VERIFICATION]
-    After creating the resources, check that they all show up in the Pangolin dashboard and that the site shows as online. Then open `https://api.kongor.net` and `https://portal.kongor.net` in a browser to confirm that the certificates have been issued.
+    After creating the resources, check that they all show up in the Pangolin dashboard and that the site shows as online. Then open the address of each resource which uses HTTPS (`https://api.kongor.net` and `https://portal.kongor.net` in our case) in a browser to confirm that the certificates have been issued.
 :::
 
 ### HTTPS For The Master Server
 
-The official service uses HTTPS for all web traffic between the game, the match servers, and the master server, and does not answer them over plain HTTP. A self-hosted service can use either of the two: plain HTTP needs nothing more, and HTTPS needs a gateway with a certificate.
+The official service uses HTTPS for all web traffic between the game, the match servers, and the master server, and does not answer them over plain HTTP. A self-hosted service can use either of the two, and only HTTPS needs a gateway with a certificate.
 
 NEXUS's master server always listens on plain HTTP. HTTPS ends at the gateway in front of it, which holds the certificate, renews it, and passes the requests on to the home lab, in our case through the encrypted tunnel.
 
@@ -397,14 +397,18 @@ To use HTTPS:
 2. Put `https://` in front of the master server's address in both launchers: in the `MasterServer` setting of every [COMPEL](/docs/utilities/compel) which hosts match servers for the service, and in the custom address which players enter in [WILLOWMAKER](/docs/utilities/willowmaker).
 3. Put `https://` in front of the master server's addresses in its production settings, as described in the [Set Up Environment](/docs/services/self-hosting-locally/set-up-environment#public-host-names) section.
 
-To use plain HTTP, leave **Enable TLS** off, and write the address with `http://` or with nothing in front of it. In both cases, the address is a host with an optional port, such as `https://api.kongor.net`, without a path and without a slash at its end.
+To use plain HTTP, make sure that **Enable TLS** is off for the API resource, and write the address with `http://` or with nothing in front of it in both launchers. In NEXUS's production settings, put `http://` in front of the master server's addresses, as described in the [Set Up Environment](/docs/services/self-hosting-locally/set-up-environment#public-host-names) section.
+
+In both cases, the address in the launchers is a host with an optional port, such as `https://api.kongor.net`, without a path and without a slash at its end.
+
+A master server on plain HTTP needs another host name than the user portal, and not only another port. Outside of development, the master server and the user portal ask browsers to remember HTTPS, which a browser does for the whole host name, so the master server's in-game pages may otherwise fail to open. For the same reason, these pages may still ask for HTTPS for a while after the master server returns from HTTPS to plain HTTP.
 
 For HTTPS to work in full, all of the following need to be true:
 
 - **The certificate comes from a public authority, and names the address.** A free one from Let's Encrypt, which is what Pangolin requests, is enough. Apart from its in-game browser, the game trusts only the public authorities on the list which it ships with, `ca-bundle.crt`. It refuses a self-made certificate, and one from a private authority, even where the operating system trusts it.
 - **Every address has `https://` in front of it.** With **Enable TLS** on, Pangolin answers plain HTTP with nothing but a redirect to HTTPS, which the game's requests do not follow.
 - **Port `80` stays open on the VPS.** Let's Encrypt checks the domain over it each time the certificate is renewed, so it is needed even when the master server is not served over plain HTTP.
-- **NEXUS knows that the requests came in over HTTPS.** The gateway tells it in the `X-Forwarded-Proto` header, which Pangolin sets by itself. NEXUS believes this header only when the connection comes from an address of the computer which NEXUS runs on, or from the host which `Infrastructure:Gateway` names in the application host's settings, so Newt needs to run on the same computer as NEXUS. Otherwise, NEXUS hands out addresses which begin with `http://`, and the custom account icons do not load in the game.
+- **NEXUS knows that the requests came in over HTTPS.** The gateway tells it in the `X-Forwarded-Proto` header, which Pangolin sets by itself. NEXUS believes this header only under the condition which the [Newt](#newt) section describes. Otherwise, it hands out addresses which begin with `http://`, and the custom account icons do not load in the game. A gateway which reaches NEXUS without Newt needs to do so from the same machine, or from the address which the public domain points at.
 
 When the game refuses the certificate, the request fails. The game never falls back to plain HTTP, so players cannot log in, and match servers do not register.
 
@@ -440,6 +444,16 @@ services:
       - NEWT_SECRET={site-secret}
 ```
 
+Newt needs to run on the same machine as NEXUS, and to reach it from an address of that machine. NEXUS only believes what the gateway says about a request, such as the player's own address, when it arrives in this way. Otherwise, all players count as one client and share one request limit, over HTTPS and over plain HTTP alike.
+
+With Docker Desktop, or when Newt runs as a binary, nothing more is needed. With Docker Engine on Linux, a container has an address of its own, so the `newt` service also needs the host's network:
+
+```yaml
+services:
+  newt:
+    network_mode: host
+```
+
 Installation instructions are available in Pangolin's official documentation: [https://docs.pangolin.net/manage/sites/install-site](https://docs.pangolin.net/manage/sites/install-site#docker-installation).
 
 :::tip[VERIFICATION]
@@ -467,7 +481,7 @@ NEXUS and COMPEL do not have to run on the same machine. When COMPEL runs on ano
 :::
 
 :::tip[VERIFICATION]
-    Test the TCP ports from three different places, replacing the IP address and the domain name with your own.
+    Test the TCP ports from three different places, replacing the IP address and the domain name with your own, and `https://` with `http://` for a master server which is served over plain HTTP.
 
     **From The Home Lab:**
     ```powershell
@@ -475,7 +489,7 @@ NEXUS and COMPEL do not have to run on the same machine. When COMPEL runs on ano
     Test-NetConnection -ComputerName localhost -Port 11031
     ```
 
-    **From Another Machine On The Local Network (What Newt Sees):**
+    **From The Home Lab, At Its Local Network Address (What Newt Sees):**
     ```powershell
     Test-NetConnection -ComputerName 192.168.0.10 -Port 5555
     Test-NetConnection -ComputerName 192.168.0.10 -Port 11031
@@ -545,6 +559,8 @@ If Newt was installed with `docker run` instead of Docker Compose, the equivalen
 ```bash
 docker run -dit --name newt --restart=unless-stopped fosrl/newt --id {site-id} --secret {site-secret} --endpoint https://pangolin.kongor.net
 ```
+
+With Docker Engine on Linux, add `--network host` before the image name, for the reason which the [Newt](#newt) section gives.
 
 The site and its resources live in Pangolin, so they stay untouched while Newt is reinstalled. The home lab services are unreachable from the internet for the few seconds that Newt is down, though, so it is best to update it when nobody is playing.
 
