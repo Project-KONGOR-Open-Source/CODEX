@@ -401,7 +401,7 @@ To use plain HTTP, make sure that **Enable TLS** is off for the API resource, an
 
 In both cases, the address in the launchers is a host with an optional port, such as `https://api.kongor.net`, without a path and without a slash at its end.
 
-A master server on plain HTTP needs another host name than the user portal, and not only another port. Outside of development, the master server and the user portal ask browsers to remember HTTPS, which a browser does for the whole host name, so the master server's in-game pages may otherwise fail to open. For the same reason, these pages may still ask for HTTPS for a while after the master server returns from HTTPS to plain HTTP.
+When they are reached by host name, a master server on plain HTTP needs another one than the user portal, and not only another port. Outside of development, the master server and the user portal ask browsers to remember HTTPS, which a browser does for the whole host name, so the master server's in-game pages may otherwise fail to open. For the same reason, these pages may still ask for HTTPS for a while after the master server returns from HTTPS to plain HTTP.
 
 For HTTPS to work in full, all of the following need to be true:
 
@@ -481,7 +481,7 @@ NEXUS and COMPEL do not have to run on the same machine. When COMPEL runs on ano
 :::
 
 :::tip[VERIFICATION]
-    Test the TCP ports from three different places, replacing the IP address and the domain name with your own, and `https://` with `http://` for a master server which is served over plain HTTP.
+    Test the TCP ports in three different ways, replacing the IP address and the domain name with your own, and `https://` with `http://` for a master server which is served over plain HTTP.
 
     **From The Home Lab:**
     ```powershell
