@@ -46,4 +46,6 @@ With NEXUS running locally, the launchers can be pointed at it:
 
 See [WILLOWMAKER](/docs/utilities/willowmaker) and [COMPEL](/docs/utilities/compel) for more details.
 
-These addresses have no scheme, because the master server answers plain HTTP locally. In development, it can answer HTTPS as well, when it is asked to. NEXUS's [readme](https://github.com/Project-KONGOR-Open-Source/NEXUS) describes how, and what the game needs in order to accept the development certificate.
+The master server answers plain HTTP locally, and these addresses need no scheme. From another computer, the master server's address needs none either, but the CDN's needs `http://` in front of it, as described in [Content Delivery](/docs/services/content-delivery#where-it-is-served-from).
+
+In development, the master server can answer HTTPS as well, when it is asked to. NEXUS's [readme](https://github.com/Project-KONGOR-Open-Source/NEXUS) describes how, and what the game needs in order to accept the development certificate.
