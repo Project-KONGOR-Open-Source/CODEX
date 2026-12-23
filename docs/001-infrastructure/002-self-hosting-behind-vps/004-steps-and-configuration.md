@@ -406,14 +406,14 @@ When they are reached by host name, a master server on plain HTTP needs another 
 For HTTPS to work in full, all of the following need to be true:
 
 - **The certificate comes from a public authority, and names the address.** A free one from Let's Encrypt, which is what Pangolin requests, is enough. Apart from its in-game browser, the game trusts only the public authorities on the list which it ships with, `ca-bundle.crt`. It refuses a self-made certificate, and one from a private authority, even where the operating system trusts it.
-- **Every address has `https://` in front of it.** With **Enable TLS** on, Pangolin answers plain HTTP with nothing but a redirect to HTTPS, which the game's requests do not follow.
+- **Every address has `https://` in front of it.** With **Enable TLS** on, Pangolin answers plain HTTP with nothing but a redirect to HTTPS, which the game's requests do not follow. When the master server answers a launcher this way, COMPEL logs that it asks for HTTPS, and WILLOWMAKER shows the same.
 - **Port `80` stays open on the VPS.** Let's Encrypt checks the domain over it each time the certificate is renewed, so it is needed even when the master server is not served over plain HTTP.
 - **NEXUS knows that the requests came in over HTTPS.** The gateway tells it in the `X-Forwarded-Proto` header, which Pangolin sets by itself. NEXUS believes this header only under the condition which the [Newt](#newt) section describes. Otherwise, it hands out addresses which begin with `http://`, and the custom account icons do not load in the game. A gateway which reaches NEXUS without Newt needs to do so from the same machine, or from the address which the public domain points at.
 
 When the game refuses the certificate, the request fails. The game never falls back to plain HTTP, so players cannot log in, and match servers do not register.
 
 :::warning
-    The launchers can show the master server as online while the game cannot use it. They trust every authority which the operating system trusts, and they follow the redirect from plain HTTP to HTTPS, while the game's requests do neither. When the operating system refuses the certificate too, COMPEL logs a line which begins with "No Secure Connection To The Master Server Could Be Made", and WILLOWMAKER shows "Secure Connection Failed".
+    The launchers can show the master server as online while the game cannot use it, because they trust every authority which the operating system trusts, and the game does not. When the operating system refuses the certificate too, COMPEL logs a line which begins with "No Secure Connection To The Master Server Could Be Made", and WILLOWMAKER shows "Secure Connection Failed".
 :::
 
 :::note
