@@ -45,3 +45,5 @@ With NEXUS running locally, the launchers can be pointed at it:
 - **COMPEL**: set `Gateway` to `localhost`, `MasterServer` to `localhost:5555`, and `CDN` to `localhost:5555/cdn`
 
 See [WILLOWMAKER](/docs/utilities/willowmaker) and [COMPEL](/docs/utilities/compel) for more details.
+
+These addresses have no scheme, because the master server answers plain HTTP locally. In development, it can answer HTTPS as well, when it is asked to. NEXUS's [readme](https://github.com/Project-KONGOR-Open-Source/NEXUS) describes how, and what the game needs in order to accept the development certificate.
