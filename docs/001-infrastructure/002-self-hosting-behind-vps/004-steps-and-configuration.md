@@ -244,6 +244,13 @@ http:
         certResolver: letsencrypt
 ```
 
+Some of the files in the `config` directory hold secrets, such as the server's secret in `config.yml`, the tunnel's private key in `key`, and the accounts in the database. To make sure that only the root user can read them, execute the following commands. The containers can stay running.
+
+```bash
+chmod 700 config
+chmod 600 config/config.yml config/key config/traefik/*.yml
+```
+
 ### Raw TCP And UDP Ports
 
 Out of the box, Pangolin only serves HTTP/HTTPS. The chat server and the match servers need raw TCP and UDP ports, and every one of these ports needs to exist in three places before it works:
@@ -358,7 +365,7 @@ For detailed instructions, refer to Pangolin's official documentation: [https://
     This step should be done after [Newt](#newt) is running on the home lab.
 :::
 
-A resource exposes one home lab service through the VPS. HTTP resources are matched by sub-domain, and Pangolin takes care of the routing and the TLS certificates. Raw TCP and UDP resources are matched by port, and Pangolin needs one resource per port. Resources are created in the Pangolin dashboard, under the Resources section, by picking the site, the protocol, and the target, which is the address and port of the service on the home lab.
+A resource exposes one home lab service through the VPS. HTTP resources are matched by sub-domain, and Pangolin takes care of the routing and the TLS certificates. Raw TCP and UDP resources are matched by port, and Pangolin needs one resource per port. The target of a resource is the address and port of the service on the home lab.
 
 The Project KONGOR setup uses the following resources:
 
@@ -369,13 +376,192 @@ The Project KONGOR setup uses the following resources:
     | User Portal                        | HTTPS    | `https://192.168.0.10:5557`    | `https://portal.kongor.net` |
     | TCP Broker Client                  | TCP      | `192.168.0.10:11031`           | `11031`                     |
     | TCP Broker Server                  | TCP      | `192.168.0.10:11032`           | `11032`                     |
-    | TCP Broker Server Manager          | TCP      | `192.168.0.10:11033`           | `11033`                     |
+    | TCP Broker Match Server Manager    | TCP      | `192.168.0.10:11033`           | `11033`                     |
     | Match Server Ping                  | UDP      | `192.168.0.10:21234`           | `21234`                     |
     | Match Server UDP #01 ... #05       | UDP      | `192.168.0.10:21235 ... 21239` | `21235 ... 21239`           |
     | Match Server UDP #01 ... #05 Voice | UDP      | `192.168.0.10:21435 ... 21439` | `21435 ... 21439`           |
 </div>
 
 In the table above, `192.168.0.10` is the home lab's address on the local network. Newt reaches the targets over the local network. It needs to run on the same machine as NEXUS, as described in the [Newt](#newt) section, while COMPEL can run on any other machine on the same network. The API and the user portal are served by NEXUS, the chat server ports by NEXUS's chat server, and the match server ports by COMPEL's proxy.
+
+Pangolin can create all of these resources from one file, which it calls a blueprint:
+
+1. In the Pangolin dashboard, open the settings of the site, and copy its identifier.
+2. Copy the blueprint below, and replace three values in it: `example.com` with your domain, `192.168.0.10` with the home lab's address on the local network, and `home-lab` with the identifier of the site. With fewer match servers, remove the entries which are not needed. With more, add one game port and one voice port for each of them.
+3. In the Pangolin dashboard, open Settings > Blueprints, paste the blueprint, and apply it.
+
+<details>
+<summary>Blueprint For Five Match Servers</summary>
+
+```yaml
+public-resources:
+  # Web Traffic
+  api-monolith:
+    name: API Monolith
+    mode: http
+    full-domain: api.example.com
+    ssl: true
+    auth:
+      sso-enabled: false
+    targets:
+      - site: home-lab
+        method: http
+        hostname: 192.168.0.10
+        port: 5555
+
+  user-portal:
+    name: User Portal
+    mode: http
+    full-domain: portal.example.com
+    ssl: true
+    auth:
+      sso-enabled: false
+    targets:
+      - site: home-lab
+        method: https
+        hostname: 192.168.0.10
+        port: 5557
+
+  # Chat Server Ports
+  tcp-broker-client:
+    name: TCP Broker Client
+    mode: tcp
+    proxy-port: 11031
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 11031
+
+  tcp-broker-server:
+    name: TCP Broker Server
+    mode: tcp
+    proxy-port: 11032
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 11032
+
+  tcp-broker-match-server-manager:
+    name: TCP Broker Match Server Manager
+    mode: tcp
+    proxy-port: 11033
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 11033
+
+  # Match Server Ping Port
+  match-server-ping:
+    name: Match Server Ping
+    mode: udp
+    proxy-port: 21234
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 21234
+
+  # Match Server Game Ports, One For Each Match Server
+  match-server-udp-01:
+    name: "Match Server UDP #01"
+    mode: udp
+    proxy-port: 21235
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 21235
+
+  match-server-udp-02:
+    name: "Match Server UDP #02"
+    mode: udp
+    proxy-port: 21236
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 21236
+
+  match-server-udp-03:
+    name: "Match Server UDP #03"
+    mode: udp
+    proxy-port: 21237
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 21237
+
+  match-server-udp-04:
+    name: "Match Server UDP #04"
+    mode: udp
+    proxy-port: 21238
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 21238
+
+  match-server-udp-05:
+    name: "Match Server UDP #05"
+    mode: udp
+    proxy-port: 21239
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 21239
+
+  # Match Server Voice Ports, One For Each Match Server
+  match-server-udp-01-voice:
+    name: "Match Server UDP #01 Voice"
+    mode: udp
+    proxy-port: 21435
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 21435
+
+  match-server-udp-02-voice:
+    name: "Match Server UDP #02 Voice"
+    mode: udp
+    proxy-port: 21436
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 21436
+
+  match-server-udp-03-voice:
+    name: "Match Server UDP #03 Voice"
+    mode: udp
+    proxy-port: 21437
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 21437
+
+  match-server-udp-04-voice:
+    name: "Match Server UDP #04 Voice"
+    mode: udp
+    proxy-port: 21438
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 21438
+
+  match-server-udp-05-voice:
+    name: "Match Server UDP #05 Voice"
+    mode: udp
+    proxy-port: 21439
+    targets:
+      - site: home-lab
+        hostname: 192.168.0.10
+        port: 21439
+```
+
+</details>
+
+The key of each entry, such as `match-server-ping`, is the identifier of the resource in Pangolin. To change a resource later, change its entry and apply the blueprint again. A resource which is missing from the blueprint stays as it is, so a resource which is no longer needed is deleted in the dashboard.
+
+:::warning
+    Resources which were created by hand have identifiers of their own. Before applying a blueprint, change its keys to these identifiers. Otherwise, Pangolin creates a second resource for the same port, and only one of the two receives the traffic.
+:::
+
+Resources can also be created one by one in the Pangolin dashboard, under the Resources section, by picking the site, the protocol, and the target.
 
 :::note
     **Enable TLS** is turned on for the API and for the user portal, so Pangolin gets a Let's Encrypt certificate for `api.kongor.net` and for `portal.kongor.net` automatically. The API's target uses plain HTTP because that is what the master server listens on, and the user portal's target uses HTTPS because the portal itself listens on HTTPS.
@@ -393,7 +579,7 @@ NEXUS's master server always listens on plain HTTP. HTTPS ends at the gateway in
 
 To use HTTPS:
 
-1. Turn on **Enable TLS** in the settings of the API resource in Pangolin. With another gateway, serve the master server's address over HTTPS there.
+1. Turn on **Enable TLS** in the settings of the API resource in Pangolin, which is `ssl: true` in a blueprint. With another gateway, serve the master server's address over HTTPS there.
 2. Put `https://` in front of the master server's address in both launchers: in the `MasterServer` setting of every [COMPEL](/docs/utilities/compel) which hosts match servers for the service, and in the custom address which players enter in [WILLOWMAKER](/docs/utilities/willowmaker).
 3. Put `https://` in front of the master server's addresses in its production settings, as described in the [Set Up Environment](/docs/services/self-hosting-locally/set-up-environment#public-host-names) section.
 
