@@ -387,7 +387,7 @@ In the table above, `192.168.0.10` is the home lab's address on the local networ
 
 ### HTTPS For The Master Server
 
-The official service uses HTTPS for all web traffic between the game, the match servers, and the master server, and does not answer them over plain HTTP. A self-hosted service can use either of the two, and only HTTPS needs a gateway with a certificate.
+The official service uses HTTPS for all web traffic between the game, the match servers, and the master server, and is not available over plain HTTP. A self-hosted service can use either of the two, and only HTTPS needs a gateway with a certificate.
 
 NEXUS's master server always listens on plain HTTP. HTTPS ends at the gateway in front of it, which holds the certificate, renews it, and passes the requests on to the home lab, in our case through the encrypted tunnel.
 
@@ -401,14 +401,14 @@ To use plain HTTP, make sure that **Enable TLS** is off for the API resource, an
 
 In both cases, the address in the launchers is a host with an optional port, such as `https://api.kongor.net`, without a path and without a slash at its end.
 
-When they are reached by host name, a master server on plain HTTP needs another one than the user portal, and not only another port. Outside of development, the master server and the user portal ask browsers to remember HTTPS, which a browser does for the whole host name, so the master server's in-game pages may otherwise fail to open. For the same reason, these pages may still ask for HTTPS for a while after the master server returns from HTTPS to plain HTTP.
+When the two are reached by host name, a master server on plain HTTP needs a host name of its own, apart from the user portal's; another port on the same host name is not enough. Outside of development, the master server and the user portal ask browsers to remember HTTPS, which a browser does for the whole host name, so the master server's in-game pages may otherwise fail to open. For the same reason, these pages may still ask for HTTPS for a while after the master server returns from HTTPS to plain HTTP.
 
 For HTTPS to work in full, all of the following need to be true:
 
 - **The certificate comes from a public authority, and names the address.** A free one from Let's Encrypt, which is what Pangolin requests, is enough. Apart from its in-game browser, the game trusts only the public authorities on the list which it ships with, `ca-bundle.crt`. It refuses a self-made certificate, and one from a private authority, even where the operating system trusts it.
-- **Every address has `https://` in front of it.** With **Enable TLS** on, Pangolin answers plain HTTP with nothing but a redirect to HTTPS, which the game's requests do not follow. When the master server answers a launcher this way, COMPEL logs that it asks for HTTPS, and WILLOWMAKER shows the same.
+- **Every address has `https://` in front of it.** With **Enable TLS** on, Pangolin responds to plain HTTP with nothing but a redirect to HTTPS, which the game's requests do not follow. When a launcher gets this response, COMPEL logs that it asks for HTTPS, and WILLOWMAKER shows the same.
 - **Port `80` stays open on the VPS.** Let's Encrypt checks the domain over it each time the certificate is renewed, so it is needed even when the master server is not served over plain HTTP.
-- **NEXUS knows that the requests came in over HTTPS.** The gateway tells it in the `X-Forwarded-Proto` header, which Pangolin sets by itself. NEXUS believes this header only under the condition which the [Newt](#newt) section describes. Otherwise, it hands out addresses which begin with `http://`, and the custom account icons do not load in the game. A gateway which reaches NEXUS without Newt needs to do so from the same machine, or from the address which the public domain points at.
+- **NEXUS knows that the requests came in over HTTPS.** The gateway tells it in the `X-Forwarded-Proto` header, which Pangolin sets by itself. NEXUS trusts this header only when the request reaches it as the [Newt](#newt) section describes. Otherwise, it hands out addresses which begin with `http://`, and the custom account icons do not load in the game. A gateway which reaches NEXUS without Newt needs to do so from the same machine, or from the address which the public domain points at.
 
 When the game refuses the certificate, the request fails. The game never falls back to plain HTTP, so players cannot log in, and match servers do not register.
 
@@ -444,7 +444,7 @@ services:
       - NEWT_SECRET={site-secret}
 ```
 
-Newt needs to run on the same machine as NEXUS, and to reach it from an address of that machine. NEXUS only believes what the gateway says about a request, such as the player's own address, when it arrives in this way. Otherwise, all players count as one client and share one request limit, over HTTPS and over plain HTTP alike.
+Newt needs to run on the same machine as NEXUS, and to reach it from an address of that machine. NEXUS only trusts what the gateway says about a request, such as the player's own address, when the request arrives in this way. Otherwise, all players count as one client and share one request limit, over HTTPS and over plain HTTP alike.
 
 With Docker Desktop, or when Newt runs as a binary, nothing more is needed. With Docker Engine on Linux, a container has an address of its own, so the `newt` service also needs the host's network:
 
@@ -509,7 +509,7 @@ NEXUS and COMPEL do not have to run on the same machine. When COMPEL runs on ano
 
 ### Updating Pangolin
 
-Pangolin, Gerbil, Traefik, and the Badger plugin should be updated from time to time, to pick up bug fixes, security patches, and new features. The official update process is the following:
+Pangolin, Gerbil, Traefik, and the Badger plugin should be updated from time to time, to pick up bug fixes, security patches, and new features. To update them:
 
 1. Find the latest stable releases of [Pangolin](https://github.com/fosrl/pangolin/releases), [Gerbil](https://github.com/fosrl/gerbil/releases), [Badger](https://github.com/fosrl/badger/releases), and [Traefik](https://github.com/traefik/traefik/releases), and read the release notes.
 2. Pull the new Docker images with `sudo docker pull`, for example `sudo docker pull docker.io/fosrl/pangolin:{version}`. Everything keeps running in the meantime, which makes the interruption shorter.

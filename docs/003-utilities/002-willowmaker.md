@@ -39,7 +39,7 @@ Before it launches the game client or the map editor, WILLOWMAKER runs the distr
     | custom address   | custom address                                     | custom address      | any other master server        |
 </div>
 
-`cdn.kongor.net` is served by Cloudflare and is the best choice in most cases, while `api.kongor.net/cdn` is served by the master server itself and works as a fallback. A custom CDN on plain HTTP always needs `http://` in front of it, unless it is reached at `localhost`. See [Content Delivery](/docs/services/content-delivery) for more details.
+`cdn.kongor.net` is served by Cloudflare and is the best choice in most cases, while `api.kongor.net/cdn` is served by the master server itself and works as a fallback. A custom CDN on plain HTTP needs `http://` in front of its address, unless it is reached at `localhost`, `127.0.0.1`, or `[::1]`. See [Content Delivery](/docs/services/content-delivery) for more details.
 
 The game reaches `api.kongor.net` over HTTPS, and `localhost:5555` over plain HTTP. A custom master server is a host, with an optional port, and without a path, such as `api.example.com` or `api.example.com:5555`. With `https://` in front of it, the game reaches it over HTTPS, and with `http://` or nothing in front of it, over plain HTTP. HTTPS needs a certificate from a public authority. The game refuses any other, even where the operating system trusts it and WILLOWMAKER therefore shows the master server as online, as described in the [HTTPS For The Master Server](/docs/infrastructure/self-hosting-behind-vps/steps-and-configuration#https-for-the-master-server) section.
 
