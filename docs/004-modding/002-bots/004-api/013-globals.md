@@ -58,7 +58,6 @@ A thread goes on between the frames of the bots, so calls which depend on what a
     | `AtoN(text)`                                                        | the number which the text contains |
     | `AtoB(text)`                                                        | the boolean which the text contains |
     | `FtoA(number[, precision, width, flags])`                           | the number as a text, with this many decimal places and at least this many characters; `flags` is a text of `+`, which shows the sign of a positive number, `_`, which leaves a space for it, `0`, which fills up with zeros, and `,`, which groups the thousands |
-    | `FtoA2(number, minimum, maximum[, width])`                          | the number as a text, with at least and at most this many decimal places; do not give it a fifth argument, which it does not read |
     | `ToPercent(share[, ignored, precision])`                            | a share from 0 to 1 as a text in per cent; the second argument does nothing, and the third is the number of decimal places |
     | `PreciseIntAdd(first, second)`, `PreciseIntSubtract(first, second)` | the sum and the difference of two whole numbers of 32 bits |
 </div>
@@ -66,11 +65,10 @@ A thread goes on between the frames of the bots, so calls which depend on what a
 ## Texts
 
 <div align="center">
-    | Call                        | What It Returns |
-    |:----------------------------|:----|
-    | `Explode(separator, text)`  | a list with the parts of the text between the separators |
-    | `FormatTime(time)`          | milliseconds as minutes and seconds, such as `1:05`; hours are counted as minutes |
-    | `FormatStringNewline(text)` | the text, with a line break in the place of each `\n` which is written out in it |
+    | Call                       | What It Returns |
+    |:---------------------------|:----|
+    | `Explode(separator, text)` | a list with the parts of the text between the separators |
+    | `FormatTime(time)`         | milliseconds as minutes and seconds, such as `1:05`; hours are counted as minutes |
 </div>
 
 ## Clocks And Dates
@@ -83,9 +81,7 @@ These clocks are those of the computer. For everything in a match, use the [cloc
     | `GetTime()`                               | the time since the match server started, in milliseconds; goes on while the match is paused, and goes faster with `host_timeScale` |
     | `GetDateStrings()`                        | the year, the month, and the day of today, as three texts |
     | `FormatDateTime(time, format[, isLocal])` | a time in seconds since 1970 as a text, in a format such as `%Y-%m-%d`; with `true`, in the time zone of the computer |
-    | `MysqlDateToUnixTimestamp(text)`          | the seconds since 1970 for a time such as `2015/04/26 00:00:00`, read in the time zone of the computer |
-    | `GetLocalServerTime()`                    | the time since the match server started, in seconds, plus the offset below |
-    | `SetLocalServerTimeOffset(time)`          | nothing; sets the offset so that `GetLocalServerTime` begins at this time in seconds since 1970, and only its first call counts |
+    | `GetLocalServerTime()`                    | the time since the match server started, in seconds |
 </div>
 
 ## Heroes
@@ -93,16 +89,12 @@ These clocks are those of the computer. For everything in a match, use the [cloc
 These calls look up what the hero database of the game says about a hero. `name` is the hero's name, such as `Hero_Frosty`.
 
 <div align="center">
-    | Call                                                           | What It Returns |
-    |:---------------------------------------------------------------|:----|
-    | `GetHeroInfo(name)`                                            | a table about the hero, as described below; nothing for an unknown name |
-    | `GetHeroAttributes(names)`                                     | a table with a list for each attribute, such as `category`, `difficulty`, `primattribute`, `attacktype`, and the ratings below, in the order of the names in the argument; `n` or -1 for an unknown name |
-    | `GetHeroPathFromDB(name)`                                      | the folder of the hero in the game's files; an empty text for an unknown name |
-    | `GetHeroDisplayNameFromDB(name)`                               | the name which players see; an empty text for an unknown name |
-    | `GetHeroIconFromDB(name)`, `GetAvatarIconFromDB(name, avatar)` | the path of the hero's icon, or of the one of an avatar |
-    | `GetHeroAvatarCodeForPath(path)`                               | the code of the hero or the avatar which has this folder, such as `Hero_Frosty.Hero` for `/heroes/frosty`; write the folder without a slash at the end |
-    | `GetExtraHeroCodes(codes)`                                     | a list with the codes of all the heroes which are not in the list of the argument; the codes have `Hero_` twice here, as in `Hero_Hero_Frosty.Hero`, in both lists |
-    | `GetExtraAvatarCodes(codes)`                                   | the same for avatars, whose codes have `aa.` before them in both lists |
+    | Call                             | What It Returns |
+    |:---------------------------------|:----|
+    | `GetHeroInfo(name)`              | a table about the hero, as described below; nothing for an unknown name |
+    | `GetHeroAttributes(names)`       | a table with a list for each attribute, such as `category`, `difficulty`, `primattribute`, `attacktype`, and the ratings below, in the order of the names in the argument; `n` or -1 for an unknown name |
+    | `GetHeroPathFromDB(name)`        | the folder of the hero in the game's files; an empty text for an unknown name |
+    | `GetHeroDisplayNameFromDB(name)` | the name which players see; an empty text for an unknown name |
 </div>
 
 The table of `GetHeroInfo` has these fields:
@@ -121,13 +113,12 @@ The attributes, the values without items, and the values of the abilities from `
 `Cvar` reads and changes the settings of the match server, which its console and its configuration files use as well.
 
 <div align="center">
-    | Call                                                    | What It Does |
-    |:--------------------------------------------------------|:----|
-    | `Cvar.GetCvar(name)`                                    | returns the setting with this name, or `nil` |
-    | `Cvar.CreateCvar(name, type, value)`                    | creates a setting |
-    | `GetString()`, `GetNumber()`, `GetBoolean()`            | return the value of a setting as a text, a number, or a boolean |
-    | `Set(value)`, `Reset()`                                 | change the value, or set it back to the one which it had at the start |
-    | `SetSave(save)`, `SetCloudSave(save)`, `GetCloudSave()` | say whether the game client keeps the setting, or keeps it with the player's account; of no use on a match server |
+    | Call                                         | What It Does |
+    |:---------------------------------------------|:----|
+    | `Cvar.GetCvar(name)`                         | returns the setting with this name, or `nil` |
+    | `Cvar.CreateCvar(name, type, value)`         | creates a setting; `type` is `int`, `uint`, `float`, `string`, or `bool`, and `value` is a text |
+    | `GetString()`, `GetNumber()`, `GetBoolean()` | return the value of a setting as a text, a number, or a boolean |
+    | `Set(value)`, `Reset()`                      | change the value, or set it back to the one which it had at the start |
 </div>
 
 The settings are those of the whole match server, so a bot which changes one changes the match for everybody. Leave that to your own settings, whose names nobody else uses.
@@ -175,7 +166,9 @@ The Lua state of a match server also holds functions which are there for the gam
 - the functions for the chat, friends, groups, and ranked play, and for the account of a player
 - the functions for sound, music, video, the screen, key bindings, the clipboard, and typing in other scripts
 - `Translate`, which returns an empty text, because a match server does not load the texts of the interface
-- the functions for the hero previews of the interface, such as `GetHeroPreviewDataFromDB`
+- the functions for the hero previews of the interface, such as `GetHeroPreviewDataFromDB`, and those for the icons and the codes of heroes and avatars, which are `GetHeroIconFromDB`, `GetAvatarIconFromDB`, `GetHeroAvatarCodeForPath`, `GetExtraHeroCodes`, and `GetExtraAvatarCodes`
+- `FtoA2`, `FormatStringNewline`, `MysqlDateToUnixTimestamp`, and `SetLocalServerTimeOffset`, which prepare numbers, texts, and times for the interface
+- `SetSave`, `SetCloudSave`, and `GetCloudSave` of a [setting](#settings), which say whether the game client keeps it
 - `GetInventoryStartBackpack` and the other functions whose names begin with `GetInventory`, which return the numbers by which the engine knows the places for items and abilities, and not the ones which the calls of a [unit](/docs/modding/bots/api/unit#items) take
 
 Three functions act on the match server itself: `Cmd(command)` runs a console command, `Exec(name)` runs a console script, and `quit()` ends the match server at once. They are useful in a test. A bot which plays against people does not use them.
