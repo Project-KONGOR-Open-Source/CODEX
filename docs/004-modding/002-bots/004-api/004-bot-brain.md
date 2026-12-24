@@ -136,8 +136,6 @@ A tree is a target like any other, for example for an item which cuts trees down
     | `SendBotMessage(toAll, key, tokens)` | order   | writes a message from the game client's string table for bots, in the language of each player who reads it: `toAll` is whether both teams see it, `key` is the message's key in `interface_bots_en.str`, and `tokens` is a table with the texts to fill in |
 </div>
 
-`SendBotMessage` returns the last of its arguments, which means nothing.
-
 ## Sharing Control
 
 <div align="center">
