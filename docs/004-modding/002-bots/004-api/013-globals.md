@@ -121,6 +121,8 @@ The attributes, the values without items, and the values of the abilities from `
     | `Set(value)`, `Reset()`                      | change the value, or set it back to the one which it had at the start |
 </div>
 
+The calls without `Cvar.` belong to the setting which `Cvar.GetCvar` or `Cvar.CreateCvar` returns, as in `Cvar.GetCvar('sv_botDebugVision'):GetBoolean()`.
+
 The settings are those of the whole match server, so a bot which changes one changes the match for everybody. Leave that to your own settings, whose names nobody else uses.
 
 ## Keeping Something From Match To Match
