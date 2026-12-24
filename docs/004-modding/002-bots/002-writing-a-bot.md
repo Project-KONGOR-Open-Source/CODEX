@@ -241,7 +241,7 @@ An error in a callback ends that call and nothing else. The match server logs it
 
 A mistake which keeps a file from loading is logged in the same way. The bot joins the match all the same, but its callbacks are missing, so it never moves.
 
-A `rootlua` which names no file keeps the bot out of the match, and the console prints `Unable to add` with the bot's name. `Play-Bot-Matches.ps1` then ends with an error which says how many of the bots joined the match.
+A `rootlua` which names no file keeps the bot out of the match, and the console prints `Unable to add` with the bot's name. `Play-Bot-Matches.ps1` then ends with an error which names the bot.
 
 A call which gets the wrong kind of value raises an error, and the message names the kind which it expected. If a script hands its hero to `OrderAbility`, for example, this would print something along the lines of:
 

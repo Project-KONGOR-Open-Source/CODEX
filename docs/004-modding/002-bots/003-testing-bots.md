@@ -96,7 +96,7 @@ To measure scripts of your own, copy them to the match server first, as describe
     |:--------------------:|:----|
     | `-Map` and `-Casual` | another map, and the Casual rules instead of the Normal ones |
     | `-Parallel`          | how many matches run at the same time, each of which keeps about one processor core busy, at a low priority, and needs its own share of memory; the default goes by the cores alone |
-    | `-MinuteLimit`       | ends a match after this many minutes of the match; the default is long enough for a whole match, and a low limit is a quick way to look at the lanes only |
+    | `-MinuteLimit`       | ends a match soon after this many minutes of the match; the default is long enough for a whole match, and a low limit is a quick way to look at the lanes only |
     | `-StartPort`         | the first of the ports which the match servers use, two for each match which runs at the same time; two runs at the same time need different ones |
     | `-ReportPath`        | the folder for the report, which must not exist yet; without it, a new one in the computer's temporary folder |
 </div>
