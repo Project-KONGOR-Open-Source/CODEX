@@ -40,7 +40,7 @@ The argument is a table:
     | `bAIUnitControlActive` | boolean | whether the helper script which controls the additional units of a human player is on; it means nothing to a bot |
 </div>
 
-The team brain's `onthink` runs before those of its bots, and gets the first four fields only. Its `nDifficulty` is the highest level among the bots of its team.
+The team brain's `onthink` runs before those of its bots, and gets only `nDifficulty`, `sMapName`, and `bIsPractice`. Its `nDifficulty` is the highest level among the bots of its team.
 
 ## oncombatevent
 
