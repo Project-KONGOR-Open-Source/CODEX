@@ -209,7 +209,9 @@ The standard functions and the `string`, `table`, `math`, and `coroutine` librar
 
 ## Adding A Team Brain
 
-The example uses the team brain which ships with the game. A bot which needs one of its own names it in its definition, as `teambotname="ExampleTeam"`. The team's definition is a `*.bot` file too, but it has no hero:
+The example uses the team brain which ships with the game. A bot which needs one of its own names it in its definition, so add `teambotname="ExampleTeam"` to the attributes in `example.bot`.
+
+The team's definition is a `*.bot` file too, but it has no hero. Create `source/bots/teambot/example_team.bot`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -219,7 +221,7 @@ The example uses the team brain which ships with the game. A bot which needs one
 />
 ```
 
-Its script works like a bot's. Its `object` is a [team brain](/docs/modding/bots/api/team-brain), with fewer calls and only one callback:
+Its script lies beside it, as `example_team.lua`, and works like a bot's. Its `object` is a [team brain](/docs/modding/bots/api/team-brain), with fewer calls and only one callback:
 
 ```lua
 local object = getfenv(0).object
@@ -230,6 +232,8 @@ end
 ```
 
 The team brain thinks before the bots of its team, so in the same frame each of them can read `HoN.GetTeamBotBrain().heroes`. When the bots of a team name different team brains, the team gets each of them, and every bot talks to its own.
+
+Play [as before](#the-first-match) to try it. When the summary still counts no script errors, the team brain works, because without one the example bot raises an error whenever it looks for the front of the creeps.
 
 ## Errors
 
