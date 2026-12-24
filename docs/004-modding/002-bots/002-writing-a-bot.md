@@ -237,9 +237,11 @@ Play [as before](#the-first-match) to try it. When the summary still counts no s
 
 ## Errors
 
-An error in a callback ends that call and nothing else. The match server logs it with the file and the line, and calls the script again in the next frame. A bot which stands still for a whole match has therefore most likely failed in the same line in every frame, and the log says where.
+An error in a callback ends that call and nothing else. The match server logs it with the file and the line, and calls the script again in the next frame. A bot which stands still for a whole match has therefore most likely failed in the same line in every frame, and the log says where. With the tools of BOTS, the summary names the first error, and each match server's log is in the report's `servers` folder, under `match-<number>/server/logs`, in the file whose name begins with `Slave`.
 
 A mistake which keeps a file from loading is logged in the same way. The bot joins the match all the same, but its callbacks are missing, so it never moves.
+
+A `rootlua` which names no file keeps the bot out of the match, and the console prints `Unable to add` with the bot's name. `Play-Bot-Matches.ps1` then ends with an error which says how many of the bots joined the match.
 
 A call which gets the wrong kind of value raises an error, and the message names the kind which it expected. If a script hands its hero to `OrderAbility`, for example, this would print something along the lines of:
 
