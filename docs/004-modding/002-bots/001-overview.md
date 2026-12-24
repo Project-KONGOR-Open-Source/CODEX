@@ -49,8 +49,8 @@ Apart from the string table, the files which make up a bot live under `/bots/` i
 
 1. **When the match server starts,** it reads every `*.bot` file under `/bots/`, in every sub-folder. No script runs yet.
 2. **When a bot is added to a match,** the match server looks up the definition with the bot's name, and runs its root script. The root script runs the libraries which it needs.
-3. **When the first bot of a team is added,** the match server then runs the team brain's script. The other bots of the team share this team brain. The bot's definition names the team brain, and one which names none gets the team brain which the setting `sv_defaultTeamBotName` names.
-4. **When the heroes are chosen,** a bot which gets another hero than the one in its definition gets the script of a bot which is made for that hero, if there is one.
+3. **When a bot is added whose team brain is not running yet,** the match server runs that team brain's script. A bot's definition names its team brain, or leaves the choice to the setting `sv_defaultTeamBotName`, so the bots of a team usually share one.
+4. **When the heroes are chosen,** a game mode can give a bot another hero than the one in its definition, for example a random one. The bot then gets the script of a bot which is made for that hero. If there is none, it has no script and does nothing.
 
 A root script runs once for each bot, so two bots with the same definition run the same file twice, each with an `object` of its own. [Writing A Bot](/docs/modding/bots/writing-a-bot#how-scripts-share-one-lua-state) explains what the two share all the same.
 
