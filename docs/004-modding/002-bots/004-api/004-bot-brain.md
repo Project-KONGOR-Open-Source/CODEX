@@ -124,7 +124,7 @@ A few items change their `actiontype` through a modifier with the attribute `con
 
 ### Orders At Trees
 
-A tree is a target like any other, for example for an item which cuts trees down. A script cannot know whether a tree out of its team's sight is still standing. When a unit takes up an order at a tree which is gone, the order ends at once, before the unit walks or turns, and the call which gave the order says nothing about it. If other orders stand behind it, the unit goes on with them, for example when the order was put in front of them with `'front'`, or by an item which always goes in front, such as a hatchet. Otherwise, the unit has nothing left to do and stays where it is. As soon as the order has ended, `HoN.GetTreesInRadius` no longer lists the tree for any bot of the team. An order which the unit could not carry out at a standing tree either, because it is stunned or the item is on cooldown, tells nothing about the tree. The page of `HoN` [says more about such trees](/docs/modding/bots/api/hon#trees-which-fell-out-of-sight).
+A tree is a target like any other, for example for an item which cuts trees down. When a unit takes up an order at a tree which fell out of its team's sight, the order ends at once, and the call says nothing about it. [Trees Which Fell Out Of Sight](/docs/modding/bots/api/hon#trees-which-fell-out-of-sight) explains what follows.
 
 ## Chat
 
