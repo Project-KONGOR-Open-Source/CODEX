@@ -13,7 +13,7 @@ WILLOWMAKER is the Heroes Of Newerth game client launcher for Project KONGOR. It
 ## What It Does
 
 - lets you pick a master server, a CDN, and a user portal, and shows whether each is reachable
-- keeps the game client distribution up to date from the CDN, synchronising only what has changed and removing anything which is no longer part of the distribution, and gives its programs the execute permission on Linux
+- keeps the game client distribution up to date from the CDN, synchronising only what has changed and removing anything which is not part of the distribution, except [your own maps](/docs/modding/map-editor/overview#keeping-your-maps), and gives its programs the execute permission on Linux
 - checks that the system has everything the game needs, then launches the game client, or the map editor
 - checks for new releases on start-up, and updates itself
 
