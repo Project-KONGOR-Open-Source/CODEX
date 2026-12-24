@@ -17,14 +17,22 @@ The tools for both are in the [BOTS](https://github.com/Project-KONGOR-Open-Sour
 
 ## Trying A Script
 
-Scripts in a match server's `KONGOR/extensions/bots` folder take the place of the released ones, as the [Overview](/docs/modding/bots/overview#where-your-own-scripts-go) explains. The following command copies the scripts of a BOTS checkout there. The match server's folder is the one which holds the `game` folder:
+Scripts in a match server's `KONGOR/extensions/bots` folder take the place of the released ones, as the [Overview](/docs/modding/bots/overview#where-your-own-scripts-go) explains. BOTS has a command which copies the scripts of a checkout there.
+
+:::warning
+    The command deletes the whole `KONGOR/extensions/bots` folder each time before it copies, so everything which you changed or added there is lost. Keep your own scripts in the checkout, under `source/bots`, and change them only there.
+:::
+
+If you have created files in `KONGOR/extensions/bots` yourself, such as the example from [Writing A Bot](/docs/modding/bots/writing-a-bot), move them to the same places under `source/bots` before the first copy, and then delete the empty folder. As long as a folder is there which the command did not create, it changes nothing and ends with an error.
+
+The match server's folder is the one which holds the `game` folder:
 
 ```powershell
 # In The Context Of The Repository Root
 pwsh ./scripts/Copy-Bots-To-Match-Server.ps1 -MatchServerPath <folder>
 ```
 
-Copy again after each change, and start a new match, or [read the scripts again](/docs/modding/bots/writing-a-bot#reading-a-script-again) in the one which is running. Take the copy away when you are done, because until then it hides the bots which the match server came with, newer ones included:
+Copy again after each change in the checkout, and start a new match, or [read the scripts again](/docs/modding/bots/writing-a-bot#reading-a-script-again) in the one which is running. Take the copy away when you are done, because until then it hides the bots which the match server came with, newer ones included:
 
 ```powershell
 # In The Context Of The Repository Root
@@ -37,7 +45,7 @@ The match server logs an error in a script with the file and the line. The follo
 
 - `Echo('...')` prints a line to the match server's console and log.
 - [`HoN.DrawDebugLine`](/docs/modding/bots/api/hon#debugging-and-extending) draws a line on the map for everybody whose game client has the setting `cg_drawDebugLines` on, as long as the match server has `sv_drawDebugLines` on.
-- The setting `sv_botDebugVision` logs a warning whenever a call refuses to answer because the bot's team cannot see the unit.
+- The setting `sv_botDebugVision` has most calls log a warning when they refuse to answer because the bot's team cannot see the unit.
 - The setting `lua_warningsAsErrors` turns the warnings of the API's calls into errors, which also name the line of the script.
 - The console command `LuaFunctions` prints every call which the match server has registered. A word after it prints only the calls whose names contain it.
 
@@ -53,7 +61,8 @@ A match server can start a match by itself, fill it with bots, and let them play
     |:-------------------:|:----|
     | `map`               | the map to play, without which the match server ends |
     | `mode`              | the game mode; without it, the match has the map's default mode |
-    | `bots1` and `bots2` | the line-ups of Legion and Hellbourne |
+    | `casual`            | `true` for the Casual rules |
+    | `bots1` and `bots2` | the line-ups of Legion and Hellbourne; if you give neither, both teams get the bots which the setting `sv_botAutoMatchBots` names |
     | `botdifficulty`     | the level of every bot whose entry has none, from 1 to 5 |
     | `allowduplicate`    | `true` lets a hero play more than once; without it, a bot whose hero is already in the match is left out without a message |
 </div>
@@ -78,6 +87,8 @@ A match of bots does not need to take as long as one of people. Three settings l
     | `svr_maxFramesPerHostFrame` | how many of the frames which it owes the match server keeps when it has fallen behind, which is about the most that it simulates in a row before it looks after everything else, such as its network and its console | a low value caps the speed however high the time scale is |
     | `host_sleepMS`              | how long the match server sleeps in each round of its main loop, in milliseconds; at `0` it only gives way to other programs                                                                                         | without a sleep, a match server keeps a processor core busy even when it has nothing to do |
 </div>
+
+`host_timeScale` and `svr_maxFramesPerHostFrame` have an upper limit. The match server lowers any higher value to it.
 
 The three work together. In each round of its main loop, the match server sleeps for `host_sleepMS`, measures how much time has passed since the round before, multiplies it by `host_timeScale`, and then simulates the frames which fit into that time. When it owes more than one frame above `svr_maxFramesPerHostFrame`, it keeps that many and drops the rest. A match server which plays as fast as it can keeps about one processor core busy, and from there on a higher time scale changes nothing. More matches in the same time then need more match servers side by side, not a higher number.
 
@@ -105,9 +116,9 @@ The line-ups swap sides after every match, so that neither profits from the bett
     |:--------------------:|:----|
     | `-Map` and `-Casual` | another map, and the Casual rules instead of the Normal ones |
     | `-Parallel`          | how many matches run at the same time, each of which keeps about one processor core busy, at a low priority |
-    | `-MinuteLimit`       | ends a match which takes longer, in minutes of the match; a low limit is a quick way to look at the lanes only |
+    | `-MinuteLimit`       | ends a match which takes longer, in minutes of the match; there is also a limit without it, and a low one is a quick way to look at the lanes only |
     | `-StartPort`         | the first of the ports which the match servers use, two for each match which runs at the same time |
-    | `-ReportPath`        | the folder for the report, which must not exist yet |
+    | `-ReportPath`        | the folder for the report, which must not exist yet; without it, a new one in the computer's temporary folder |
 </div>
 
 Ctrl+C stops the run and its match servers, and keeps the report of the matches which were over.
@@ -117,23 +128,23 @@ Ctrl+C stops the run and its match servers, and keeps the report of the matches 
 The report is written again after every match, so it can be read while the run goes on:
 
 - **`Summary.txt`** says how often each line-up won, with the 95% interval in which its true share of wins most likely lies. It also says how well the bots farmed, and which share of the lane creeps the bots killed or denied themselves, for each lane.
-- **`Matches.csv`** has a row for each match. A match which did not end counts as a win for neither side, and its result says why: `Crashed` when the match server exited, `Hung` when it stopped writing to its logs, and `Unfinished` when the match reached the limit.
-- **`Bots.csv`** has a row for each bot in each match. The columns which end in `InFirstTen` cover the first ten minutes of the match.
+- **`Matches.csv`** has a row for each match. The result of a match which ended is `Finished`, or `Conceded` when a team gave up. Any other match counts as a win for neither side, and its result explains why: `Crashed` when the match server exited, `Hung` when it stopped writing to its logs, and `Unfinished` when the match reached the limit.
+- **`Bots.csv`** has a row for each bot in each match. The columns which end in `InFirstTen` cover the first ten minutes of the match. `Gold` is empty for a match without a winner.
 - **`Lanes.csv`** has a row for each team on each lane of each match. It says how many creeps of both teams died on the lane, and how many of them the bots of this team killed or denied. The other creeps were killed by creeps or towers, or by the enemy's bots.
-- **`servers`** is a folder with everything which the match servers wrote, including the logs which say why one of them failed.
+- **`servers`** is a folder with everything which the match servers wrote, including the logs which explain why one of them failed.
 
 Look at the logs before the numbers. A script which raises an error in every frame still plays matches and still gets a result, but the result says nothing about the bot.
 
 ## Checking The New Brain
 
-BOTS holds a new brain, which is [unfinished](/docs/modding/bots/overview#the-scripts-which-ship-with-the-game), and checks for it. `Test-Bots.ps1` runs these checks inside short matches, and prints `PASS` or `FAIL` for each of them, with a reason for a `FAIL`:
+BOTS has checks for the [new brain](/docs/modding/bots/overview#the-scripts-which-ship-with-the-game). `Test-Bots.ps1` runs them inside short matches, and prints `PASS` or `FAIL` for each of them, with a reason for a `FAIL`:
 
 ```powershell
 # In The Context Of The Repository Root
 pwsh ./scripts/Test-Bots.ps1 -MatchServerPath <folder>
 ```
 
-The tool copies the scripts to the match server by itself, and removes them at the end. This also removes scripts which you copied there before, so copy them again afterwards. The readme of BOTS describes the other parameters, and how to write a check.
+The tool copies the scripts to the match server by itself, and removes everything in `KONGOR/extensions/bots` at the end. If you copied scripts there before, copy them again afterwards. The readme of BOTS describes the other parameters, and how to write a check.
 
 ## What A Result Proves
 

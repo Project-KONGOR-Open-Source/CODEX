@@ -13,10 +13,13 @@ An item is a thing which a unit carries, or which lies in its stash. What a kind
 A script gets an item with `unit:GetItem(slot)`, `unit:GetInventory()`, or `unit:FindItemInInventory(name)`. To use one, hand it to the call of the [bot brain](/docs/modding/bots/api/bot-brain#orders-to-abilities-and-items) which fits its target:
 
 ```lua
-local potions = hero:FindItemInInventory('Item_HealthPotion')
-
-if potions[1] ~= nil and potions[1]:CanActivate() then
-    self:OrderItemEntity(potions[1], hero)
+if hero:GetHealthPercent() < 0.5 then
+    for slot, item in pairs(hero:GetInventory()) do
+        if item:GetTypeName() == 'Item_HealthPotion' and item:CanActivate() then
+            self:OrderItemEntity(item, hero)
+            break
+        end
+    end
 end
 ```
 
@@ -77,9 +80,9 @@ All times are in milliseconds.
     | Call                         | Answers | What It Returns |
     |:-----------------------------|:-------:|:----|
     | `GetRemainingCooldownTime()` | own     | how long the cooldown still lasts; 0 when there is none |
-    | `GetCooldownTime()`          | seen    | how long the cooldown after a use lasts |
-    | `GetToggleOffCooldownTime()` | seen    | how long the cooldown after switching it off lasts |
-    | `GetCooldownOnDamage()`      | seen    | how long the cooldown lasts which begins when the unit takes damage; 0 if damage starts none |
+    | `GetCooldownTime()`          | seen    | how long the cooldown after a use lasts, without the reductions of the unit |
+    | `GetToggleOffCooldownTime()` | seen    | how long the cooldown after switching it off lasts, without the reductions of the unit |
+    | `GetCooldownOnDamage()`      | seen    | how long the cooldown lasts which begins when the unit takes damage, without the reductions of the unit; 0 if damage starts none |
     | `GetCastTime()`              | seen    | how long the whole cast takes |
     | `GetCastActionTime()`        | seen    | the time from the start of the cast to the effect |
     | `GetChannelTime()`           | seen    | how long it is channelled |
@@ -88,12 +91,12 @@ All times are in milliseconds.
 
 ## Range And Area
 
-All distances are in game units, and the ranges include the unit's bonus to its cast range.
+All distances are in game units. The ranges include the unit's bonus to its cast range, apart from `GetMinRange`, `GetRangeBuffer`, and `GetTargetRadius`.
 
 <div align="center">
     | Call                                 | Answers | What It Returns |
     |:-------------------------------------|:-------:|:----|
-    | `GetRange()`                         | seen    | how far away the target can be |
+    | `GetRange()`                         | seen    | how far away the target can be, to which the size of the units is added, as for [an attack](/docs/modding/bots/api/unit#the-reach-of-an-attack) |
     | `GetMinRange()`                      | seen    | how far away the target has to be at least |
     | `GetRangeBuffer()`                   | seen    | how much further away the target can be by the time of the effect |
     | `GetForceRange()`                    | seen    | the distance at which the effect always comes, in the direction of the target; 0 if it comes at the target |

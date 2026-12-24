@@ -13,9 +13,11 @@ slug: ./bot-meta-data
 The data is in `*.botmetadata` files, each of which is called a layer. BOTS has them in its `metadata` folder. The data is the same for both teams and never changes during a match, so the tables on this page have no column "Answers".
 
 ```lua
+-- Once, While The Script's File Loads
 BotMetaData.RegisterLayer('/bots/metadata/caldavar.botmetadata')
-BotMetaData.SetActiveLayer('/bots/metadata/caldavar.botmetadata')
 
+-- In A Callback, Each Time Before The Layer Is Used
+BotMetaData.SetActiveLayer('/bots/metadata/caldavar.botmetadata')
 local node = BotMetaData.GetClosestNode(hero:GetPosition())
 ```
 

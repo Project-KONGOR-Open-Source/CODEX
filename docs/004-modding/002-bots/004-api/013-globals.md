@@ -109,10 +109,12 @@ The table of `GetHeroInfo` has these fields:
 
 - `attackType` is `R` or `M`, for ranged or melee, and `primAttr` is `S`, `A`, or `I`, for strength, agility, or intelligence.
 - `strength`, `agility`, `intelligence`, and the same three with `PerLevel` after them are the hero's attributes.
-- `attackRange`, `attackDamageMin`, `attackDamagemax`, `attackCooldown`, `armor`, `magicArmor`, and `moveSpeed` are the values of a hero without items. They are texts, so turn them into numbers with `tonumber`. `attackDamagemax` really is written like this.
+- `attackRange`, `attackDamageMin`, `attackDamagemax`, `attackCooldown`, `armor`, `magicArmor`, and `moveSpeed` are the values of a hero without items. `attackDamagemax` really is written like this.
 - `carryrating`, `supportrating`, `gankerrating`, `initiatorrating`, `pusherrating`, `junglerating`, `solorating`, `meleerating`, and `rangedrating` say how well the hero fits a role.
 - `role`, `categoryKey`, `difficulty`, `iconPath`, and `displayName` are for the hero's page in the game client. `displayName` is a key, and not the name itself.
 - `abilities` is a list with a table for each of the four abilities: `slot`, `name`, `iconPath`, `maxLevel`, `manaCost`, `range`, `targetRadius`, `auraRange`, `cd` for the cooldown in seconds, `passitive`, which really is written like this, for whether it is passive, `description`, `param1`, and `param2`.
+
+The attributes, the values without items, and the values of the abilities from `manaCost` to `cd` are texts. A 0 is an empty text, so turn them into numbers with `tonumber(value) or 0`. `passitive` is the text `true` or `false`, so compare it with `'true'`.
 
 ## Settings
 
@@ -132,9 +134,10 @@ The settings are those of the whole match server, so a bot which changes one cha
 
 ## Keeping Something From Match To Match
 
-`Database` keeps a table in a file in the match server's folder of user files. A script reads and writes it like any other table. Its values can be texts, numbers, booleans, and further tables.
+`Database` keeps a table in a file in the match server's folder of user files. A script reads and writes its fields like those of a table. Its values can be texts, numbers, booleans, and tables.
 
 ```lua
+-- Once, While The Script's File Loads
 local memory = Database.New('example_bot.ldb')
 
 memory.matches = (memory.matches or 0) + 1
@@ -149,6 +152,8 @@ memory:Flush()
     | `GetFilename()`                  | returns the path of the file |
     | `Flush()`                        | writes the table to the file at once, instead of at some later time |
 </div>
+
+A change inside a table which the database holds is not noticed. Assign this table again before `Flush()`, as in `memory.wins = memory.wins`. `pairs` and `ipairs` do not work on the database itself.
 
 ## Measuring Speed
 

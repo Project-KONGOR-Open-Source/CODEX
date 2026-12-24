@@ -13,7 +13,7 @@ A Vector3 is a position on the map, or a direction with a length. It has three n
 A script makes one with `Vector3.Create`, and gets one from calls such as `unit:GetPosition()`. What it gets is a copy, so changing it moves nothing on the map.
 
 ```lua
-local offset = enemy:GetPosition() - hero:GetPosition()
+local offset = ally:GetPosition() - hero:GetPosition()
 local direction, distance = Vector3.Normalize(offset)
 local halfway = hero:GetPosition() + direction * (distance / 2)
 ```

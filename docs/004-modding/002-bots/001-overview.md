@@ -77,7 +77,7 @@ The game client has its own copy of the definitions, and lists the bots in its m
 
 Every hero has a script in the `heroes/` folder of the BOTS repository's `source/bots/`, which says how the hero learns its abilities, what it buys, and how it uses its abilities. What the heroes have in common is in the shared library: `core.lua` holds the helpers, `behaviorlib.lua` holds behaviours such as attacking creeps, harassing, and retreating, and `botbraincore.lua` runs the behaviour which wants to act the most. The team brain in `teambot/` shares out the lanes, and decides when the team groups up, pushes, and defends.
 
-The `brain/` folder beside them holds a new brain, which all heroes are meant to share. It is unfinished, and the bots which ship with the game run the scripts described above.
+The `brain/` folder beside them holds a new brain, which is meant to replace these scripts for all heroes once it is finished.
 
 Each human player can also hand the control of additional units to a helper script, the one in `aiunitcontrol/`. The helper is a bot brain too, but it is not one of the bots of the match.
 

@@ -14,10 +14,13 @@ A script gets one with `unit:GetAbility(slot)`, which only answers for a unit of
 
 ```lua
 local ability = hero:GetAbility(0)
+local position = enemy:GetPosition()
+local behaviour = hero:GetBehavior()
+local isCasting = behaviour ~= nil and behaviour:GetType() == 'Ability'
 
 -- The First Ability Of Glacius Is Aimed At A Position
-if ability ~= nil and ability:CanActivate() then
-    self:OrderAbilityPosition(ability, enemy:GetPosition())
+if ability ~= nil and position ~= nil and ability:CanActivate() and not isCasting then
+    self:OrderAbilityPosition(ability, position)
 end
 ```
 
@@ -56,7 +59,7 @@ The column "Answers" uses the words from the [Conventions](/docs/modding/bots/ap
 <div align="center">
     | Call              | Answers | What It Returns |
     |:------------------|:-------:|:----|
-    | `CanActivate()`   | own     | whether the unit can use the ability at the moment: it has learned it, it is alive and neither stunned nor silenced, it has the mana, and the ability is not on cooldown; does not look at the charges, so ask `GetCharges()` as well |
+    | `CanActivate()`   | own     | whether the unit can use the ability at the moment: it has learned it, it is alive and neither stunned nor silenced, it has the mana, and the ability is not on cooldown; does not look at the charges, so ask `GetCharges()` as well; also `true` for a passive ability which the unit has learned |
     | `IsReady()`       | own     | whether the ability is not on cooldown; also `false` while a creature which it summoned stands in the way of another one |
     | `IsActive()`      | own     | whether the unit has learned the ability |
     | `IsDisabled()`    | own     | whether the unit is silenced, or the ability is switched off by its definition; always `false` for a silenced unit's passive abilities |
@@ -87,9 +90,9 @@ All times are in milliseconds.
     |:--------------------------------------|:-------:|:----|
     | `GetActualRemainingCooldownTime()`    | own     | how long the cooldown still lasts; 0 when there is none |
     | `GetActualRemainingCooldownPercent()` | own     | how much of the cooldown is left, as a share from 0 to 1 |
-    | `GetCooldownTime()`                   | own     | how long the cooldown after a use lasts |
-    | `GetToggleOffCooldownTime()`          | own     | how long the cooldown after switching it off lasts |
-    | `GetCooldownOnDamage()`               | own     | how long the cooldown lasts which begins when the unit takes damage; 0 if damage starts none |
+    | `GetCooldownTime()`                   | own     | how long the cooldown after a use lasts, without the reductions of the unit |
+    | `GetToggleOffCooldownTime()`          | own     | how long the cooldown after switching it off lasts, without the reductions of the unit |
+    | `GetCooldownOnDamage()`               | own     | how long the cooldown lasts which begins when the unit takes damage, without the reductions of the unit; 0 if damage starts none |
 </div>
 
 ## Casting And Channelling
@@ -111,12 +114,12 @@ All times are in milliseconds.
 
 ## Range And Area
 
-All distances are in game units, and the ranges include the unit's bonus to its cast range.
+All distances are in game units. The ranges include the unit's bonus to its cast range, apart from `GetMinRange`, `GetRangeBuffer`, and `GetTargetRadius`.
 
 <div align="center">
     | Call                                 | Answers | What It Returns |
     |:-------------------------------------|:-------:|:----|
-    | `GetRange()`                         | own     | how far away the target can be |
+    | `GetRange()`                         | own     | how far away the target can be, to which the size of the units is added, as for [an attack](/docs/modding/bots/api/unit#the-reach-of-an-attack) |
     | `GetMinRange()`                      | own     | how far away the target has to be at least |
     | `GetRangeBuffer()`                   | own     | how much further away the target can be by the time of the effect |
     | `GetForceRange()`                    | own     | the distance at which the effect always comes, in the direction of the target; 0 if it comes at the target |

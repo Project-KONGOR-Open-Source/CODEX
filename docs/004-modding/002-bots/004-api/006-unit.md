@@ -135,11 +135,20 @@ The calls with a target answer only while the bot's team sees both units. For `G
 
 ### The Damage Of An Attack
 
-The damage in the table does not take the target into account. This gives about what a normal attack takes from the target's health:
+The damage in the table does not take the target into account. This gives about what a normal attack of the bot's hero takes from the target's health, and nothing while the team does not see the target:
 
 ```lua
-local damage = (hero:GetFinalAttackDamageMin() + hero:GetFinalAttackDamageMax()) / 2
-local loss = damage * hero:GetAttackMultiplier(target) * (1 - target:GetPhysicalResistance())
+local function GetAttackLoss(hero, target)
+    local resistance = target:GetPhysicalResistance()
+
+    if resistance == nil then
+        return nil
+    end
+
+    local damage = (hero:GetFinalAttackDamageMin() + hero:GetFinalAttackDamageMax()) / 2
+
+    return damage * hero:GetAttackMultiplier(target) * (1 - resistance)
+end
 ```
 
 Abilities and scripts of the attacker can change the damage further. A tower, for example, ignores a part of the armour.
@@ -149,12 +158,20 @@ Abilities and scripts of the attacker can change the damage further. A tower, fo
 `GetAttackRange()` alone is too short, because the game adds the size of both units to it. The size of a unit is its bounds radius times the square root of 2:
 
 ```lua
-local function GetReach(attacker, target)
-    return attacker:GetAttackRange() + math.sqrt(2) * (attacker:GetBoundsRadius() + target:GetBoundsRadius())
-end
+local function IsInReach(attacker, target)
+    local range = attacker:GetAttackRange()
+    local position = attacker:GetPosition()
+    local targetPosition = target:GetPosition()
 
-local distance = Vector3.Distance2D(hero:GetPosition(), target:GetPosition())
-local canHitFromHere = distance <= GetReach(hero, target)
+    -- The Team Does Not See One Of The Two
+    if range == nil or position == nil or targetPosition == nil then
+        return false
+    end
+
+    local reach = range + math.sqrt(2) * (attacker:GetBoundsRadius() + target:GetBoundsRadius())
+
+    return Vector3.Distance2D(position, targetPosition) <= reach
+end
 ```
 
 The distance is the one between the centres of the two units, on the ground.
@@ -164,7 +181,7 @@ The distance is the one between the centres of the two units, on the ground.
 The table of `GetAttackTiming` has two fields. Both are times on the clock of `HoN.GetGameTime()`:
 
 - **`impactTime`** is when the swing in progress hits, or launches its projectile. It is `nil` while the unit does not swing, and while it only turns to its target.
-- **`readyTime`** is when the unit can begin its next swing. It is `nil` when the unit can begin at once. During a swing, it is the time for the swing after this one.
+- **`readyTime`** is when the unit can begin its next swing. It is `nil` when the unit can begin at once. During a swing, it is the time for the swing after this one. A swing which is broken off leaves the unit ready at once.
 
 For an enemy whose last hit the bot's team did not see, `readyTime` is `nil` too, because a player could not know it either. A hit out of the fog of war counts as unseen. An attack ability which was ordered by itself has no `impactTime`.
 
@@ -206,14 +223,14 @@ The four fields are always numbers. When a unit does not have one of the ranges,
 
 Some rules are part of the numbers:
 
-- a lane creep which shoots adds 10 for every target which is neither a hero nor controlled by one, so it usually attacks a hero only when nothing else is in its range
-- a building adds 10 for the target which it already attacks, unless this is a siege creep
+- a ranged lane creep, but not a siege creep, prefers every target which is neither a hero nor controlled by one, so it usually attacks a hero only when nothing else is in its range
+- a building prefers the target which it already attacks, unless this is a siege creep
 
 Other rules are not part of the numbers:
 
-- For a tower and for a lane creep which shoots, a hero counts much more for a short while after it has begun to swing at another hero, whether or not the swing hits. The same is true for units which a hero controls.
+- For a tower and for a ranged lane creep, but not for a siege creep, a hero counts much more for a short while after it has begun to swing at another hero, whether or not the swing hits. The same is true for units which a hero controls.
 - A lane creep which was [drawn by an attack on a hero](/docs/modding/bots/api/hon#drawing-lane-creeps) does not look at the ranks.
-- A neutral creep which was hit goes for the attacker until its next search.
+- A neutral creep which is hit while it stands in its camp goes for the attacker until its next search. One which already chases a unit does not.
 - The numbers do not say whether the unit may attack the target at all.
 
 [`HoN.GetTargetSearchInterval`](/docs/modding/bots/api/hon#how-units-choose-their-targets) says how often a unit looks for a new target.
@@ -303,7 +320,7 @@ A unit has places for its items, which these calls number from 1: the backpack f
     |:-----------------------------------------|:-------:|:----|
     | `GetItem(slot)`                          | seen    | the [item](/docs/modding/bots/api/item) in this place, from 1 to 14; for an empty place nothing, with a warning |
     | `GetInventory([includeStash])`           | seen    | a table with the items, under the numbers of their places; with `true`, those in the stash too |
-    | `FindItemInInventory(name)`              | seen    | a list of all the items with this name, which is empty if there are none; for an unknown name nothing, with a warning |
+    | `FindItemInInventory(name)`              | seen    | a list of all the items with this name, those in the stash of the bot's own team included, which is empty if there are none; for an unknown name nothing, with a warning |
     | `GetRemainingCooldownTime(item)`         | own     | how long all items of a kind stay on cooldown for the unit, in milliseconds; `item` is a name or an [item definition](/docs/modding/bots/api/item-definition) |
     | `GetItemComponentsRemaining(definition)` | own     | a list with the definitions of the parts which the unit still needs for an item |
     | `GetItemCostRemaining(definition)`       | own     | the gold which these parts cost |
@@ -339,6 +356,8 @@ These calls are for the bot's own units. None of them says whether it worked.
     | `SellBySlot(slot)`           | order   | sells the item in a place, but numbers the places in its own way: 1 to 6 is the backpack, and 7 to 12 the stash |
     | `SwapItems(slot, otherSlot)` | order   | swaps the items in two places, with the numbers of `GetItem` |
 </div>
+
+A finished item which the unit already has does not count as a part. `PurchaseRemaining`, `GetItemCostRemaining`, and `GetItemComponentsRemaining` then start with a second one, so look into the unit's inventory first, and into the courier's if the bot uses one.
 
 A purchase lands in the backpack when the hero stands at the shop, and in the stash otherwise. A hero reaches the shop a moment after it enters the map, so ask `GetStashAccess()` before the first purchase, as the example in [Writing A Bot](/docs/modding/bots/writing-a-bot#the-root-script) does.
 

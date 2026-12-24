@@ -10,7 +10,7 @@ slug: ./writing-a-bot
 
 This page builds the smallest bot which plays a whole match, and then explains the rules which every script lives by. To follow it, you need a match server which you can start yourself. A match server which [COMPEL](/docs/utilities/compel) set up will do.
 
-A bot needs two files: a definition and a root script. Both go into the match server's `KONGOR/extensions/bots` folder.
+A bot needs two files: a definition and a root script. Both go into the match server's `KONGOR/extensions/bots` folder. Creating them there is enough for this example. Before you use the tools of BOTS, which replace this folder, move your files into a checkout of BOTS, as [Testing Bots](/docs/modding/bots/testing-bots#trying-a-script) explains.
 
 ## The Definition
 
@@ -69,7 +69,9 @@ end
 
 local function BuyStartingItems(hero)
     for _, itemName in ipairs(startingItems) do
-        hero:PurchaseRemaining(itemName)
+        if #hero:FindItemInInventory(itemName) == 0 then
+            hero:PurchaseRemaining(itemName)
+        end
     end
 end
 
@@ -103,6 +105,11 @@ function object:onthink(variables)
         return
     end
 
+    -- A New Order Would Break Off A Swing Which Has Not Hit Yet
+    if hero:GetAttackTiming().impactTime ~= nil then
+        return
+    end
+
     nextDecisionTime = HoN.GetGameTime() + 500
 
     LearnAbilities(hero)
@@ -117,7 +124,7 @@ The match server runs this file once when the bot is added, and then calls `onth
 - **`object`** is the bot brain. The match server hands it to the script, and calls the functions which the script puts into it.
 - **`GetHeroUnit`** gives the bot's hero, which is where nearly every decision starts.
 - **An order** is given through the bot brain, not through the unit. `OrderPosition` with `'Attack'` sends the hero to a position and has it attack every enemy which it meets on the way, while `'Move'` has it walk past them.
-- **The bot decides twice in a second,** not in every frame. Each order replaces the one before it, so an order in every frame would keep interrupting the hero, and would cost the match server time for nothing.
+- **The bot decides at most twice in a second,** not in every frame, and not during a swing. Each order to a position replaces the one before it, and breaks off a swing which has not hit yet. [`GetAttackTiming`](/docs/modding/bots/api/unit#when-an-attack-hits) tells whether the hero swings.
 
 To play with it, start an [unattended match](/docs/modding/bots/testing-bots#an-unattended-match) with `ExampleBot` in the line-up. In a bot match or a practice match, the match server's console command `AddBot` adds it to a team, 1 for Legion or 2 for Hellbourne:
 
@@ -195,7 +202,7 @@ An error in a callback ends that call and nothing else. The match server logs it
 
 A mistake which keeps a file from loading is logged in the same way. The bot joins the match all the same, but its callbacks are missing, so it never moves.
 
-A call which gets the wrong kind of value raises an error, and the message names the kind which it expected. A script which hands its hero to `OrderAbility`, for example, reads this in the log:
+A call which gets the wrong kind of value raises an error, and the message names the kind which it expected. If a script hands its hero to `OrderAbility`, for example, this would print something along the lines of:
 
 ```
 bad argument #1 to 'OrderAbility' (IEntityAbility expected, got userdata)
@@ -213,6 +220,6 @@ The API keeps a bot from asking what a player could not know, but it cannot keep
 
 ## Reading A Script Again
 
-A changed script does not need a new match. The console command `ReloadBots` throws away every bot's `object` and runs its root script again, and `ReloadTeamBots` does the same for the team brains. Global variables stay as they are, and so does everything which `require` has loaded. A script starts from nothing in the middle of the match, so the example takes the place where its hero stands at that moment for its home.
+A changed script does not need a new match. The console command `ReloadBots` throws away every bot's `object` and runs its root script again, and `ReloadTeamBots` does the same for the team brains. Global variables stay as they are, and so does everything which `require` has loaded. A script starts from nothing in the middle of the match, so the example takes the place where its hero stands at that moment for its home, and buys the starting items again which it no longer has.
 
 With the setting `host_dynamicResReload` on, the match server does this by itself when a definition or a root script changes on the disk. It does not notice a change in a library which the root script runs.

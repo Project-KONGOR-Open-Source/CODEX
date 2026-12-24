@@ -15,7 +15,7 @@ A script gets one by the item's name in the game's files, from an item, or from 
 ```lua
 local boots = HoN.GetItemDefinition('Item_Marchers')
 
-if boots ~= nil and self:GetGold() >= hero:GetItemCostRemaining(boots) then
+if #hero:FindItemInInventory('Item_Marchers') == 0 and self:GetGold() >= hero:GetItemCostRemaining(boots) then
     hero:PurchaseRemaining(boots)
 end
 ```

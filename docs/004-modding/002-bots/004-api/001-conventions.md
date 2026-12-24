@@ -63,7 +63,7 @@ A call which refuses to answer returns nothing, which a script reads as `nil`. A
 local health = enemy:GetHealth()
 
 if health ~= nil and health < 200 then
-    self:OrderEntity(hero, 'Attack', enemy)
+    self.target = enemy
 end
 ```
 
@@ -85,8 +85,10 @@ With the setting `sv_botDebugVision` on, most calls log a warning when they refu
 A unit which was taken off the map can still be in a script's table. Units, abilities, items, item definitions, behaviours, and players have `IsValid()`, which says whether the object is still there. A call on `nil` raises an error, so check for that first:
 
 ```lua
-if target ~= nil and target:IsValid() and target:IsAlive() then
-    self:OrderEntity(hero, 'Attack', target)
+local target = self.target
+
+if target ~= nil and (not target:IsValid() or not target:IsAlive()) then
+    self.target = nil
 end
 ```
 
@@ -104,7 +106,7 @@ for uniqueID, unit in pairs(HoN.GetHeroes(HoN.GetLegionTeam())) do
 end
 ```
 
-Calls which return anything else, such as `HoN.GetProjectiles` or `unit:GetStates()`, return a list. Walk through a list with `ipairs`:
+Where a page says that a call returns a list, walk through it with `ipairs`. Other tables have named fields, or gaps, as their pages say.
 
 ```lua
 for _, state in ipairs(hero:GetStates()) do
@@ -114,6 +116,6 @@ end
 
 ## Wrong Arguments
 
-A missing argument, or a table where a number belongs, raises an error, which ends the callback. A name which does not exist, such as that of an unknown item, only logs a warning, and the call returns nothing. The setting `lua_warningsAsErrors` turns these warnings into errors.
+A missing argument, or a table where a number belongs, raises an error, which ends the callback. The calls which give orders are an exception for a missing ability, item, or target unit: they do nothing, and all of them but `OrderEntity` log a warning. A name which does not exist, such as that of an unknown item, only logs a warning, and the call returns nothing. The setting `lua_warningsAsErrors` turns these warnings into errors.
 
 An object of the wrong kind, such as an ability in the place of a unit, raises an error as well. This is also true for an argument which can be left out, and for `IsValid()`. An argument which can be left out can also be `nil`.

@@ -53,7 +53,7 @@ A bot thinks before the units act, so it gets the event of a hit one frame after
 The setting `sv_botEventInterval` lets a match server hold the events back. It is the shortest time from one delivery of events to the next, in milliseconds:
 
 - At `0`, a bot gets its events each time it thinks, and every event arrives by itself.
-- Above `0`, a bot gets the events of the whole interval together. Equal events are merged into one: `Times` says how many there were, and the damage and the healing are added up.
+- Above `0`, a bot gets the events of the whole interval together. Events of the same type with the same source, target, and inflictor are merged into one. `Times` says how many there were, and the damage and the healing are added up. When the states or the types of the damage differ, only the first one is named.
 - Below `0`, a bot gets no events at all.
 
 ### What An Event Leaves Out
@@ -74,7 +74,7 @@ The argument is a table. A field which has no value is `nil`.
     | Field                                       | Type   | Meaning |
     |:-------------------------------------------:|:------:|:----|
     | `Type`                                      | text   | the kind of event, from the table below |
-    | `Times`                                     | number | how many equal events this one stands for; always 1 unless `sv_botEventInterval` is above 0 |
+    | `Times`                                     | number | how many events were merged into this one; always 1 unless `sv_botEventInterval` is above 0 |
     | `TimeStamp`                                 | number | when the first of them happened, in milliseconds, on the clock of `HoN.GetGameTime()` |
     | `SourceUnit`                                | unit   | the unit which caused the event |
     | `TargetUnit`                                | unit   | the unit to which it happened |
@@ -87,23 +87,23 @@ The argument is a table. A field which has no value is `nil`.
 ### The Kinds Of Events
 
 <div align="center">
-    | `Type`                     | When It Happens                                                                                                | Additional Fields |
-    |:--------------------------:|:---------------------------------------------------------------------------------------------------------------|:----|
-    | `Damage`                   | the hero took damage                                                                                           | damage |
-    | `Attack`                   | the hero damaged something                                                                                     | damage |
-    | `Heal`                     | the hero was healed                                                                                            | `Healed` |
-    | `Set_Health`               | an effect changed the hero's health directly, without the bonuses which change healing                         | `Healed` |
-    | `Buff`, `Debuff`           | a buff or a debuff was put on the hero                                                                         | state |
-    | `State`                    | another state was put on the hero                                                                              | state |
-    | `Buff_Swap`                | a state of any kind was replaced by another one                                                                | state |
-    | `Buff_End`, `Debuff_End`   | a buff or a debuff of the hero ended                                                                           | `StateName`, `StateLevel` |
-    | `State_End`                | another state of the hero ended                                                                                | `StateName`, `StateLevel` |
-    | `Purge`, `Dispel`, `Other` | a buff, a debuff, or another state was removed from the hero by an effect; `InflictorName` is the state's name | none |
-    | `Ability`, `Item`          | the hero used an ability, or an item                                                                           | `EffectType` |
-    | `Projectile_Target`        | a projectile was launched at the hero                                                                          | projectile |
-    | `Kill`                     | the hero killed a hero                                                                                         | none |
-    | `Killed`                   | the hero was killed                                                                                            | none |
-    | `Death`, `Respawn`         | the hero died, or came back to life                                                                            | none |
+    | `Type`                     | When It Happens                                                                                                                                                 | Additional Fields |
+    |:--------------------------:|:----------------------------------------------------------------------------------------------------------------------------------------------------------------|:----|
+    | `Damage`                   | the hero took damage                                                                                                                                            | damage |
+    | `Attack`                   | the hero damaged something                                                                                                                                      | damage |
+    | `Heal`                     | the hero was healed; there is no `InflictorName` when an ability or an item did it                                                                              | `Healed` |
+    | `Set_Health`               | an effect changed the hero's health directly, without the bonuses which change healing                                                                          | `Healed` |
+    | `Buff`, `Debuff`           | a buff or a debuff was put on the hero; there is no event when one is only renewed                                                                              | state |
+    | `State`                    | another state was put on the hero                                                                                                                               | state |
+    | `Buff_Swap`                | a state of any kind was copied or moved to the hero from another unit                                                                                           | state |
+    | `Buff_End`, `Debuff_End`   | a buff or a debuff of the hero ended                                                                                                                            | `StateName`, `StateLevel` |
+    | `State_End`                | another state of the hero ended                                                                                                                                 | `StateName`, `StateLevel` |
+    | `Purge`, `Dispel`, `Other` | a buff, a debuff, or another state was removed from the hero by an effect; `InflictorName` is the state's name, and `nil` when the team does not see the source | none |
+    | `Ability`, `Item`          | the hero used an ability, or an item                                                                                                                            | `EffectType` |
+    | `Projectile_Target`        | a projectile was launched at the hero                                                                                                                           | projectile |
+    | `Kill`                     | the hero killed a hero                                                                                                                                          | none |
+    | `Killed`                   | the hero was killed                                                                                                                                             | none |
+    | `Death`, `Respawn`         | the hero died, or came back to life                                                                                                                             | none |
 </div>
 
 A state's event has no `SourceUnit` when the state begins. The unit which put it there is `InflictorUnit`, if a unit did.
@@ -113,11 +113,11 @@ A state's event has no `SourceUnit` when the state begins. The unit which put it
 <div align="center">
     | Field                    | Type    | Meaning |
     |:------------------------:|:-------:|:----|
-    | `DamageApplied`          | number  | the damage of the hit after the target's armour, but before the states of a hero weaken it, as the screen after a hero's death shows it |
+    | `DamageApplied`          | number  | the damage of the hit after the target's armour, but before the states of a hero change it, as the screen after a hero's death shows it |
     | `DamageAttempted`        | number  | the damage before the armour |
     | `DamageType`             | text    | the types of the damage, as the game mechanics file names them, with spaces between them; empty when there is none |
     | `DamageSuperType`        | text    | `Attack`, `Spell`, or `Invalid` for neither |
-    | `Healed`                 | number  | the health which the hero got; negative when an effect took health away |
+    | `Healed`                 | number  | the amount of the healing, even if the hero needed less of it to reach its full health; negative when an effect took health away |
     | `EffectType`             | text    | the types of the effect, in the same form as `DamageType` |
     | `StateName`              | text    | the name of the state in the game's files |
     | `StateLevel`             | number  | the level of the state |
@@ -127,7 +127,7 @@ A state's event has no `SourceUnit` when the state begins. The unit which put it
     | `ProjectileDisjointable` | boolean | whether the projectile loses a target which vanishes or moves away in an instant |
 </div>
 
-A hero can lose less health than `DamageApplied` says, for example when one of its states absorbs a part of the hit. To learn how much it really lost, compare its health with that of the frame before.
+A hero can lose less or more health than `DamageApplied` says, for example when one of its states absorbs a part of the hit, or makes the hit stronger. To learn how much it really lost, compare its health with that of the frame before.
 
 A bot which remembers who attacked it last needs only a few lines:
 

@@ -39,7 +39,7 @@ The column "Answers" uses the words from the [Conventions](/docs/modding/bots/ap
     | `GetControllableUnits()` | own     | a table with two tables, both keyed by unique ID: `AllUnits` has every unit which the bot can give orders to, apart from its hero, and `InventoryUnits` the ones among them which can carry items |
 </div>
 
-The match server collects these units once in a frame, before the bots think, so the calls cost nothing. The radius is always the same; use `HoN.GetUnitsInRadius` for another one. The hero itself, power-ups, and critters are left out, and the units which the bot controls are in it at any distance. Enemies are only in it while the team sees them, but buildings always are. `GetLocalUnitsSorted` leaves allied couriers out of `AllyCreeps`, which `HoN.GetUnitsInRadius` does not.
+The match server collects these units once in a frame, before the bots think, so the calls cost nothing. They return nothing while the script's file loads, or while the bot has no hero. The radius is always the same; use `HoN.GetUnitsInRadius` for another one. The hero itself, power-ups, critters, and gadgets which the bot does not control, such as wards, are left out. `HoN.GetUnitsInRadius` finds gadgets. The units which the bot controls are in it at any distance. Enemies are only in it while the team sees them, but buildings always are. `GetLocalUnitsSorted` leaves allied couriers out of `AllyCreeps`, which `HoN.GetUnitsInRadius` does not.
 
 ## Choosing A Hero
 
@@ -83,26 +83,26 @@ To stop a unit at once, call `Order` with `'Stop'` and without `queue`. With `'b
 
 ### Orders To Abilities And Items
 
-Which call an ability needs depends on what a player would do after pressing its key. Each call has a twin for items.
+Which call an ability needs depends on what a player would do after pressing its key. The definition of the ability names this in its attribute `actiontype`, which a script reads with `HoN.GetDefinition(ability:GetTypeName()).attributes.actiontype`. Each call has a twin for items.
 
 <div align="center">
     | Call                                                                                                | Answers | For Abilities And Items Which |
     |:----------------------------------------------------------------------------------------------------|:-------:|:----|
-    | `OrderAbility(ability[, queue])` and `OrderItem(item[, queue])`                                     | order   | need no target, work on the hero itself or everywhere, or are switched on and off |
-    | `OrderAbilityEntity(ability, target[, queue])` and `OrderItemEntity(item, target[, queue])`         | order   | need a unit as their target |
-    | `OrderAbilityPosition(ability, position[, queue])` and `OrderItemPosition(item, position[, queue])` | order   | need a position as their target |
-    | `OrderAbilityVector(ability, start, end[, queue])` and `OrderItemVector(item, start, end[, queue])` | order   | need a line from one position to another |
-    | `OrderAbilityEntityVector(ability, target, delta[, queue])`                                         | order   | need a unit and a direction; `delta` is a vector which starts at the unit, and not a position; items have no such call |
+    | `OrderAbility(ability[, queue])` and `OrderItem(item[, queue])`                                     | order   | need no target, work on the hero itself or everywhere, or are switched on and off: `no_target`, `target_self`, `self_position`, `facing`, `global`, `toggle`, `attack_toggle` |
+    | `OrderAbilityEntity(ability, target[, queue])` and `OrderItemEntity(item, target[, queue])`         | order   | need a unit as their target: `target_entity`, `attack`, `target_dual`, `target_dual_position` |
+    | `OrderAbilityPosition(ability, position[, queue])` and `OrderItemPosition(item, position[, queue])` | order   | need a position as their target: `target_position`, `target_cursor`, `target_dual`, `target_dual_position` |
+    | `OrderAbilityVector(ability, start, end[, queue])` and `OrderItemVector(item, start, end[, queue])` | order   | need a line from one position to another: `target_vector` |
+    | `OrderAbilityEntityVector(ability, target, delta[, queue])`                                         | order   | need a unit and a direction: `target_entity_vector`; `delta` is a vector which starts at the unit, and not a position; items have no such call |
     | `OrderAbility2(ability[, queue])` and `OrderItem2(item[, queue])`                                   | order   | do something on a right-click of their icon, which is to switch their automatic use on and off |
 </div>
 
 `queue` is a boolean here. As `true`, it puts the order after the ones which the unit already has.
 
-A call which does not fit the target of the ability logs a warning and gives no order. So does any of these calls for an ability or an item of another team. `OrderAbilityPosition` and `OrderItemPosition` also refuse a position which is outside the map, closer than the ability's minimum range, or out of the team's sight for an ability which needs sight, and the warning gives the reason.
+A call which does not fit the target of the ability logs a warning and gives no order. A call for an ability or an item of another team gives no order either, and logs a warning only with the setting `sv_botDebugVision` on. `OrderAbilityPosition` and `OrderItemPosition` also refuse a position which is outside the map, closer than the ability's minimum range, or out of the team's sight for an ability which needs sight, and the warning gives the reason.
 
 ### Orders At Trees
 
-A tree is a target like any other, for example for an item which cuts trees down. A script cannot know whether a tree out of its team's sight is still standing. When a unit takes up an order at a tree which is gone, it drops what it was doing and stays where it is, and the call which gave the order says nothing about it. From then on, `HoN.GetTreesInRadius` does not list the tree for any bot of the team. The page of `HoN` [says more about such trees](/docs/modding/bots/api/hon#trees-which-fell-out-of-sight).
+A tree is a target like any other, for example for an item which cuts trees down. A script cannot know whether a tree out of its team's sight is still standing. When a unit takes up an order at a tree which is gone, the order ends at once, before the unit walks or turns, and the call which gave the order says nothing about it. If other orders stand behind it, the unit goes on with them, for example when the order was put in front of them with `'front'`, or by an item which always goes in front, such as a hatchet. Otherwise, the unit has nothing left to do and stays where it is. As soon as the order has ended, `HoN.GetTreesInRadius` no longer lists the tree for any bot of the team. The page of `HoN` [says more about such trees](/docs/modding/bots/api/hon#trees-which-fell-out-of-sight).
 
 ## Chat
 
@@ -136,7 +136,8 @@ This gives a player of the team who has just given an order to `ally` control ov
 local behaviour = ally:GetBehavior()
 local player = behaviour ~= nil and behaviour:GetIssuedPlayer()
 
-if player then
+if player and not self.hasSharedControl then
+    self.hasSharedControl = true
     self:ShareControl(player, true, false)
 end
 ```
