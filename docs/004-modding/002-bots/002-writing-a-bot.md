@@ -261,6 +261,8 @@ The API keeps a bot from asking what a player could not know, but it cannot keep
 
 ## Reading A Script Again
 
-A changed script does not need a new match. The console command `ReloadBots` throws away every bot's `object` and runs its root script again, and `ReloadTeamBots` does the same for the team brains. Global variables stay as they are, and so does everything which `require` has loaded. A script starts from nothing in the middle of the match, so the example takes the place where its hero stands at that moment for its home, and buys the starting items again which it no longer has.
+On a match server of your own, a changed script does not need a new match. Copy it there, and type `ReloadBots` in the match server's console, which COMPEL's `console.sh` [reaches on Linux](/docs/utilities/compel#crashes-and-stopping). The command throws away every bot's `object` and runs its root script again, and `ReloadTeamBots` does the same for the team brains. Global variables stay as they are, and so does everything which `require` has loaded.
+
+After that, a script starts from nothing in the middle of the match. The example then takes the place where its hero stands at that moment for its home, and buys again the starting items which the hero no longer has.
 
 With the setting `host_dynamicResReload` on, the match server does this by itself when a definition or a root script changes on the disk. It does not notice a change in a library which the root script runs.

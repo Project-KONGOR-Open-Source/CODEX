@@ -41,11 +41,13 @@ pwsh ./scripts/Copy-Bots-To-Match-Server.ps1 -MatchServerPath <folder> -Remove
 
 The match server logs an error in a script with the file and the line. The following helps with the mistakes which raise no error:
 
-- `Echo('...')` prints a line to the match server's console and log.
+- `Echo('...')` prints a line in the match server's console and log.
 - [`HoN.DrawDebugLine`](/docs/modding/bots/api/hon#debugging-and-extending) draws a line on the map for everybody whose game client has the setting `cg_drawDebugLines` on, as long as the match server has `sv_drawDebugLines` on.
 - The setting `sv_botDebugVision` has most calls log a warning when they refuse to answer because the bot's team cannot see the unit.
 - The setting `lua_warningsAsErrors` turns the warnings of the API's calls into errors, which also name the line of the script.
-- The console command `LuaFunctions` prints every call which the match server has registered. A word after it prints only the calls whose names contain it.
+- The command `LuaFunctions` prints every call which the match server has registered. A word after it prints only the calls whose names contain it.
+
+Type commands and settings in the match server's console, for example `set sv_botDebugVision true`. On Linux, COMPEL's `console.sh` [reaches it](/docs/utilities/compel#crashes-and-stopping). In the matches of [`Play-Bot-Matches.ps1`](#playing-many-matches), which show no console, a script can change a [setting](/docs/modding/bots/api/globals#settings) itself, for example with `Cvar.GetCvar('sv_botDebugVision'):Set('true')`.
 
 ### An Unattended Match
 
@@ -65,14 +67,14 @@ A match server can start a match by itself, fill it with bots, and let them play
     | `allowduplicate`    | `true` lets a hero play more than once; without it, a bot whose hero is already in the match is left out without a message |
 </div>
 
-A line-up is a list of bot names with `|` between them. An `@` and a level after a name give that bot a level of its own. In a console script, the value goes into double quotes:
+A line-up is a list of bot names with `|` between them. An `@` and a level after a name give that bot a level of its own. In the console, the value goes into double quotes:
 
 ```
 set sv_botAutoMatchSettings "map:caldavar allowduplicate:true bots1:ExampleBot@3 bots2:GlaciusBot@1"
 set sv_botAutoMatchDelay 2000
 ```
 
-A name without a definition prints a line on the match server's console, and the match goes on without that bot.
+For a name without a definition, the match server prints a line in its console, and the match goes on without that bot.
 
 ## Playing Faster Than Real Time
 

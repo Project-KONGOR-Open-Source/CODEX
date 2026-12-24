@@ -42,7 +42,7 @@ A thread goes on between the frames of the bots, so calls which depend on what a
 <div align="center">
     | Call          | What It Does |
     |:--------------|:----|
-    | `Echo(text)`  | prints a line to the match server's console and log |
+    | `Echo(text)`  | prints a line in the match server's console and log |
     | `dprint(...)` | prints any number of values of any kind as a line, with a space between them |
     | `print(...)`  | prints texts and numbers without a space between them and without a line break at the end, unlike the `print` of Lua |
     | `Log(text)`   | does nothing, unless the game was built with logging |
