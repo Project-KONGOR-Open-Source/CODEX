@@ -73,7 +73,7 @@ A thread goes on between the frames of the bots, so calls which depend on what a
 
 ## Clocks And Dates
 
-These clocks are those of the computer. For everything in a match, use the [clocks of the match](/docs/modding/bots/api/hon#time), which stop when the match is paused, and which keep their pace when the match server plays faster than real time.
+These clocks do not belong to the match. For everything in a match, use the [clocks of the match](/docs/modding/bots/api/hon#time), which stop when the match is paused, and which keep their pace when the match server plays faster than real time.
 
 <div align="center">
     | Call                                      | What It Returns |
