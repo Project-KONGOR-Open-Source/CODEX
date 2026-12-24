@@ -56,6 +56,8 @@ In development, everything points at `localhost`. The production settings, in `A
 
 The master server has production settings of its own, in `KONGOR.MasterServer/appsettings.Production.json`. The addresses under `Operational:CDN` name the master server itself, so change these to match too, with `https://` in front of them if it is served over HTTPS, or `http://` if it is not. What HTTPS needs is described in the [HTTPS For The Master Server](/docs/infrastructure/self-hosting-behind-vps/steps-and-configuration#https-for-the-master-server) section.
 
+`Operational:PortalURL`, in the same file, is the address of the web portal. The Release Notes card in the game leads players there, so change it to the address of your own portal. If it is empty, the card is shown without its link.
+
 :::info
     For exposing the locally-hosted services to the public internet securely and anonymously, please refer to the [Self-Hosting Behind VPS](/docs/infrastructure/self-hosting-behind-vps/steps-and-configuration) section.
 :::
