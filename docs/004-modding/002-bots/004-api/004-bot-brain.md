@@ -43,7 +43,7 @@ The match server collects these units once in a frame, before the bots think, so
 
 ## Choosing A Hero
 
-These calls matter only to a bot which picks a hero by itself during hero selection. The match server gives a bot from a definition with a `heroname` that hero.
+The match server gives every bot the hero which its definition names, so only a bot which picks a hero by itself during hero selection needs these calls.
 
 <div align="center">
     | Call                        | Answers | What It Does |
