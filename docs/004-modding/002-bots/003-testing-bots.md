@@ -76,33 +76,11 @@ set sv_botAutoMatchDelay 2000
 
 For a name without a definition, the match server prints a line in its console, and the match goes on without that bot.
 
-## Playing Faster Than Real Time
-
-A match of bots does not need to take as long as one of people. Three settings let a match server play faster:
-
-<div align="center">
-    | Setting                     | What It Does                                                                                                                                                                                                         | Its Limit |
-    |:---------------------------:|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:----|
-    | `host_timeScale`            | multiplies the time which passes on the match server, so that at 20 the match server owes twenty seconds of the match for each second on the clock                                                                   | it only sets a goal; a match server which cannot keep up drops the frames it still owes, and the match runs as fast as the processor allows |
-    | `svr_maxFramesPerHostFrame` | how many of the frames which it owes the match server keeps when it has fallen behind, which is about the most that it simulates in a row before it looks after everything else, such as its network and its console | a low value caps the speed however high the time scale is |
-    | `host_sleepMS`              | how long the match server sleeps in each round of its main loop, in milliseconds; at `0` it only gives way to other programs                                                                                         | without a sleep, a match server keeps a processor core busy even when it has nothing to do |
-</div>
-
-`host_timeScale` and `svr_maxFramesPerHostFrame` have an upper limit. The match server lowers any higher value to it.
-
-The three work together. In each round of its main loop, the match server sleeps for `host_sleepMS`, measures how much time has passed since the round before, multiplies it by `host_timeScale`, and then simulates the frames which fit into that time. When it owes more than one frame above `svr_maxFramesPerHostFrame`, it keeps that many and drops the rest. A match server which plays as fast as it can keeps about one processor core busy, and from there on a higher time scale changes nothing. More matches in the same time then need more match servers side by side, not a higher number.
-
-**The match itself stays the same.** Each frame covers the same length of game time at any speed, so a fast match plays out by the same steps as a slow one. A bot which goes by the [game's own clocks](/docs/modding/bots/api/hon#time) notices no difference.
-
-:::warning
-    Never change `svr_gameFPS` to make a match faster. It sets how much game time a frame covers, so it changes the game itself, and results from such a match say nothing about a real one.
-
-    None of these settings belongs on a match server with real players. Their matches would run too fast to play, or skip.
-:::
+In a bot match or a practice match, `AddBot 1 ExampleBot` in the match server's console adds a bot to a team, 1 for Legion or 2 for Hellbourne.
 
 ## Playing Many Matches
 
-`Play-Bot-Matches.ps1` in BOTS uses the settings above to play any number of matches between two line-ups, several at once, and writes a report:
+`Play-Bot-Matches.ps1` in BOTS plays any number of matches between two line-ups, several at once and [much faster than real time](#playing-faster-than-real-time), and writes a report:
 
 ```powershell
 # In The Context Of The Repository Root
@@ -136,6 +114,32 @@ The report is written again after every match, so it can be read while the run g
 - **`servers`** is a folder with everything which the match servers wrote, including the logs which explain why one of them failed.
 
 Look at the script errors before the numbers. The first lines of `Summary.txt` say how many there were, and name the first one with its file and line. A script which raises an error in every frame still plays matches and still gets a result, but the result says nothing about the bot. The new brain logs each different error only once for each bot, so even a small number can stand for one in every frame.
+
+## Playing Faster Than Real Time
+
+`Play-Bot-Matches.ps1` sets everything in this section by itself. Read on if you want to know what it does, or to speed up an unattended match of your own.
+
+A match of bots does not need to take as long as one of people. Three settings let a match server play faster:
+
+<div align="center">
+    | Setting                     | What It Does                                                                                                                                       | Its Limit |
+    |:---------------------------:|:---------------------------------------------------------------------------------------------------------------------------------------------------|:----|
+    | `host_timeScale`            | multiplies the time which passes on the match server, so that at 20 the match server owes twenty seconds of the match for each second on the clock | it only sets a goal; a match server which cannot keep up drops the frames it still owes, and the match runs as fast as the processor allows |
+    | `svr_maxFramesPerHostFrame` | about the most frames which the match server simulates in one round of its main loop; it drops the frames which it owes beyond that                | a low value caps the speed however high the time scale is |
+    | `host_sleepMS`              | how long the match server sleeps in each round of its main loop, in milliseconds; at `0` it only gives way to other programs                       | without a sleep, a match server keeps a processor core busy even when it has nothing to do |
+</div>
+
+`host_timeScale` and `svr_maxFramesPerHostFrame` have an upper limit. The match server lowers any higher value to it.
+
+The three work together. In each round of its main loop, the match server sleeps for `host_sleepMS`, measures how much time has passed since the round before, multiplies it by `host_timeScale`, and then simulates the frames which fit into that time. When it owes more than one frame above `svr_maxFramesPerHostFrame`, it keeps that many and drops the rest. A match server which plays as fast as it can keeps about one processor core busy, and from there on a higher time scale changes nothing. More matches in the same time then need more match servers side by side, not a higher number.
+
+**The match itself stays the same.** Each frame covers the same length of game time at any speed, so a fast match plays out by the same steps as a slow one. A bot which goes by the [game's own clocks](/docs/modding/bots/api/hon#time) notices no difference.
+
+:::warning
+    Never change `svr_gameFPS` to make a match faster. It sets how much game time a frame covers, so it changes the game itself, and results from such a match say nothing about a real one.
+
+    None of these settings belongs on a match server with real players. Their matches would run too fast to play, or skip.
+:::
 
 ## Checking The New Brain
 
