@@ -19,7 +19,7 @@ WILLOWMAKER is the Heroes Of Newerth game client launcher for Project KONGOR. It
 
 ## Installing
 
-Get the latest release for your platform from [GitHub](https://github.com/Project-KONGOR-Open-Source/WILLOWMAKER/releases), and extract it into either an empty directory or an existing Heroes Of Newerth installation. On the first launch, WILLOWMAKER sets up the game client distribution in that directory.
+Get the latest release for your platform from [GitHub](https://github.com/Project-KONGOR-Open-Source/WILLOWMAKER/releases), and extract it into an empty directory. On the first launch, WILLOWMAKER sets up the game client distribution in that directory.
 
 :::warning
     Since WILLOWMAKER removes files which are not part of the game client distribution, it refuses to run from a directory which contains unrelated files, such as a downloads or documents directory. This protects personal files from being deleted by mistake.
