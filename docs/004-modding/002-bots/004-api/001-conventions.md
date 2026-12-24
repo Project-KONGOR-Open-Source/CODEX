@@ -116,6 +116,6 @@ end
 
 ## Wrong Arguments
 
-A missing argument, or a table where a number belongs, raises an error, which ends the callback. The calls which give orders are an exception for a missing ability, item, or target unit: they do nothing, and all of them but `OrderEntity` log a warning. A name which does not exist, such as that of an unknown item, only logs a warning, and the call returns nothing. The setting `lua_warningsAsErrors` turns these warnings into errors.
+A missing argument, or a table where a number belongs, raises an error, which ends the callback. The `Order` calls of the [bot brain](/docs/modding/bots/api/bot-brain#orders) are an exception for a missing ability, item, or target unit: they do nothing, and all of them but `OrderEntity` log a warning. A name which does not exist, such as that of an unknown item, only logs a warning, and the call returns nothing. The setting `lua_warningsAsErrors` turns these warnings into errors.
 
 An object of the wrong kind, such as an ability in the place of a unit, raises an error as well. This is also true for an argument which can be left out, and for `IsValid()`. An argument which can be left out can also be `nil`.

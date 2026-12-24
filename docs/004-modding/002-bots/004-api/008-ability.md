@@ -168,8 +168,8 @@ Items and states can change an ability in ways which its definition lists under 
 <div align="center">
     | Call                     | Answers | What It Returns |
     |:-------------------------|:-------:|:----|
-    | `HasModifierKey(name)`   | own     | whether the ability has this modifier at the moment |
-    | `GetActiveModifierKey()` | own     | the name of the modifier which changes the ability at the moment; an empty text for none |
+    | `HasModifierKey(name)`   | own     | whether the ability has this modifier at the moment; `false` for one which only depends on a `condition` |
+    | `GetActiveModifierKey()` | own     | the name of the modifier which the game has set on the ability itself; an empty text for none, also while a state of the unit changes the ability, so ask `HasModifierKey` |
 </div>
 
 ## Before It Is Learned

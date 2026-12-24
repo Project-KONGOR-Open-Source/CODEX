@@ -357,7 +357,7 @@ These calls are for the bot's own units. None of them says whether it worked.
     | `SwapItems(slot, otherSlot)` | order   | swaps the items in two places, with the numbers of `GetItem` |
 </div>
 
-A finished item which the unit already has does not count as a part. `PurchaseRemaining`, `GetItemCostRemaining`, and `GetItemComponentsRemaining` then start with a second one, so look into the unit's inventory first, and into the courier's if the bot uses one.
+A finished item which the unit already has does not count as a part. `PurchaseRemaining`, `GetItemCostRemaining`, and `GetItemComponentsRemaining` then start with a second one, or with the next level of an item which has several. Look into the unit's inventory first, and into the courier's if the bot uses one. The recipe of an item has the same name, but its `IsRecipe()` is `true`, and an item which became a part of another one is no longer found.
 
 A purchase lands in the backpack when the hero stands at the shop, and in the stash otherwise. A hero reaches the shop a moment after it enters the map, so ask `GetStashAccess()` before the first purchase, as the example in [Writing A Bot](/docs/modding/bots/writing-a-bot#the-root-script) does.
 

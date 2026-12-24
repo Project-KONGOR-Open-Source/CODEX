@@ -137,10 +137,10 @@ The settings are those of the whole match server, so a bot which changes one cha
 `Database` keeps a table in a file in the match server's folder of user files. A script reads and writes its fields like those of a table. Its values can be texts, numbers, booleans, and tables.
 
 ```lua
--- Once, While The Script's File Loads
+-- While The Script's File Loads, Which Is Once For Each Bot And After Each "ReloadBots"
 local memory = Database.New('example_bot.ldb')
 
-memory.matches = (memory.matches or 0) + 1
+memory.loads = (memory.loads or 0) + 1
 memory:Flush()
 ```
 

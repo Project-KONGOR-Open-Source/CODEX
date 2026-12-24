@@ -180,8 +180,8 @@ All distances are in game units. The ranges include the unit's bonus to its cast
 <div align="center">
     | Call                     | Answers | What It Returns |
     |:-------------------------|:-------:|:----|
-    | `HasModifierKey(name)`   | seen    | whether the item has the modifier with this name at the moment |
-    | `GetActiveModifierKey()` | seen    | the name of the modifier which changes the item at the moment; an empty text for none |
+    | `HasModifierKey(name)`   | seen    | whether the item has the modifier with this name at the moment; `false` for one which only depends on a `condition` |
+    | `GetActiveModifierKey()` | seen    | the name of the modifier which the game has set on the item itself; an empty text for none, also while a state of the unit changes the item, so ask `HasModifierKey` |
 </div>
 
 ## Items Which Are Not In Use

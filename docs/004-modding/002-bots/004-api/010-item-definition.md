@@ -13,10 +13,10 @@ An item definition says what a kind of item is: its price, its parts, and its pr
 A script gets one by the item's name in the game's files, from an item, or from another definition:
 
 ```lua
-local boots = HoN.GetItemDefinition('Item_Marchers')
+local stone = HoN.GetItemDefinition('Item_HomecomingStone')
 
-if #hero:FindItemInInventory('Item_Marchers') == 0 and self:GetGold() >= hero:GetItemCostRemaining(boots) then
-    hero:PurchaseRemaining(boots)
+if #hero:FindItemInInventory('Item_HomecomingStone') == 0 and self:GetGold() >= hero:GetItemCostRemaining(stone) then
+    hero:PurchaseRemaining(stone)
 end
 ```
 

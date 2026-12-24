@@ -20,7 +20,7 @@ The tools for both are in the [BOTS](https://github.com/Project-KONGOR-Open-Sour
 Scripts in a match server's `KONGOR/extensions/bots` folder take the place of the released ones, as the [Overview](/docs/modding/bots/overview#where-your-own-scripts-go) explains. BOTS has a command which copies the scripts of a checkout there.
 
 :::warning
-    The command deletes the whole `KONGOR/extensions/bots` folder each time before it copies, so everything which you changed or added there is lost. Keep your own scripts in the checkout, under `source/bots`, and change them only there.
+    The command deletes the whole `KONGOR/extensions/bots` folder each time before it copies, and also with `-Remove`, so everything which you changed or added there is lost. Keep your own scripts in the checkout, under `source/bots`, and change them only there.
 :::
 
 If you have created files in `KONGOR/extensions/bots` yourself, such as the example from [Writing A Bot](/docs/modding/bots/writing-a-bot), move them to the same places under `source/bots` before the first copy, and then delete the empty folder. As long as a folder is there which the command did not create, it changes nothing and ends with an error.
@@ -32,7 +32,7 @@ The match server's folder is the one which holds the `game` folder:
 pwsh ./scripts/Copy-Bots-To-Match-Server.ps1 -MatchServerPath <folder>
 ```
 
-Copy again after each change in the checkout, and start a new match, or [read the scripts again](/docs/modding/bots/writing-a-bot#reading-a-script-again) in the one which is running. Take the copy away when you are done, because until then it hides the bots which the match server came with, newer ones included:
+Copy again after each change in the checkout, and start a new match, or [read the scripts again](/docs/modding/bots/writing-a-bot#reading-a-script-again) in the one which is running. Take the copy away when you are done, because until then it hides the bots which the match server came with, newer ones included. This deletes the whole folder too, with everything which you changed or added there:
 
 ```powershell
 # In The Context Of The Repository Root
