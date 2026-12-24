@@ -63,7 +63,7 @@ The following table summarises what is exposed to the internet, and where each r
 <div align="center">
     | Public Endpoint         | Protocol | Home Lab Target   | Purpose                            |
     |:-----------------------:|:--------:|:-----------------:|:----------------------------------:|
-    | `api.kongor.net`        | HTTP     | Master Server     | game client and match server API   |
+    | `api.kongor.net`        | HTTPS    | Master Server     | game client and match server API   |
     | `portal.kongor.net`     | HTTPS    | Web Portal UI     | account management                 |
     | `chat.kongor.net:11031` | TCP      | Chat Server       | game client connections            |
     | `chat.kongor.net:11032` | TCP      | Chat Server       | match server connections           |
@@ -75,6 +75,8 @@ The following table summarises what is exposed to the internet, and where each r
 </div>
 
 The game and voice ports go up by one for each match server, so five match servers use ports `21235-21239` and `21435-21439`.
+
+For the services on the home lab, HTTPS ends at the VPS, where Traefik holds the certificates and renews them. The connections to the chat server are raw TCP connections, which HTTPS does not cover. A self-hosted master server can be served over HTTPS or over plain HTTP, as described in the [HTTPS For The Master Server](./steps-and-configuration#https-for-the-master-server) section.
 
 ## Additional Notes
 

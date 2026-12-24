@@ -33,9 +33,9 @@ The manifest lives on the CDN only: it never lists itself, and the launchers rea
 The same content is available from two places, both with the same layout:
 
 - **Cloudflare** (`https://cdn.kongor.net`): a Cloudflare R2 bucket, which is kept in sync with GEMINI; this is the default for both launchers, and it keeps the heaviest traffic off the VPS and the home lab
-- **Master Server** (`/cdn`): the [Master Server](/docs/services/master-server) can act as the CDN too, at `http://localhost:5555/cdn` locally, or at `http://api.kongor.net/cdn` publicly; in development, it uses a copy of GEMINI next to NEXUS, which is handy when working on the distributions or when running without an internet connection
+- **Master Server** (`/cdn`): the [Master Server](/docs/services/master-server) can act as the CDN too, at `http://localhost:5555/cdn` locally, or at `https://api.kongor.net/cdn` publicly; in development, it uses a copy of GEMINI next to NEXUS, which is handy when working on the distributions or when running without an internet connection
 
-Both WILLOWMAKER and COMPEL let you choose which one to use.
+Both WILLOWMAKER and COMPEL let you choose which one to use. Unlike the master server's address, a CDN address without a scheme means HTTPS, except for `localhost`, `127.0.0.1`, and `[::1]`, so any other CDN which is served over plain HTTP needs `http://` in front of its address.
 
 ## Keeping Manifests Up To Date
 

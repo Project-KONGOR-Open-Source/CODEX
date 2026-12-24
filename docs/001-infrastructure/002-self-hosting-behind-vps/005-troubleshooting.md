@@ -37,13 +37,18 @@ slug: ./troubleshooting
 **Match Servers Not Joinable**
 - make sure that COMPEL has `UseProxy` set to `true`, so that the public ports are the ones which Pangolin forwards (`21234` and up)
 - check that `Gateway` in COMPEL's configuration is set to the public domain, and not to `localhost` or a local network address
-- check that `MasterServer` in COMPEL's configuration names the master server which NEXUS serves, since COMPEL keeps waiting at start-up, and logs so, until it gets an answer from it
+- check that `MasterServer` in COMPEL's configuration names the master server which NEXUS serves, with `https://` in front of it if it is served over HTTPS, since COMPEL keeps waiting at start-up, and logs so, until it gets an answer from it
 - when COMPEL runs on another machine or in another container than NEXUS, check that `ChatServer:Host` in NEXUS's application host settings is an address which COMPEL's machine or container can reach
 - verify that every match server has both a game port and a voice port resource in Pangolin, using UDP
 
+**Master Server Online, But Players Cannot Log In Or Match Servers Do Not Register**
+- check that the master server's address has `https://` in front of it, in WILLOWMAKER and in COMPEL's configuration, if **Enable TLS** is turned on for its resource in Pangolin
+- check that the certificate comes from a public authority, since the game refuses any other, even where the operating system trusts it and the launchers therefore show the master server as online
+- see the [HTTPS For The Master Server](./steps-and-configuration#https-for-the-master-server) section for everything which HTTPS needs
+
 **Certificate Generation Failures**
 - verify that the DNS records are configured, resolving, and set to "DNS only"
-- make sure that port `80` is reachable on the VPS, since Let's Encrypt uses it to verify the domain
+- make sure that port `80` is reachable on the VPS, since Let's Encrypt uses it to verify the domain, for the first certificate and for every renewal
 - review the Traefik logs for certificate errors with `sudo docker logs traefik`
 
 :::tip

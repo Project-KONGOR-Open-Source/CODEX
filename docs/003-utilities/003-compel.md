@@ -40,13 +40,21 @@ All of the configuration lives in `COMPEL.json`, next to the executable. Every s
     | `Instances`                              | how many match servers to run                                             |
     | `WarmInstancesTarget`                    | how many match servers to keep ready, while the rest sleep until needed   |
     | `Gateway`                                | the address players reach the match servers at, such as `kongor.net`      |
-    | `MasterServer`                           | where COMPEL finds NEXUS's master server, `api.kongor.net` by default     |
+    | `MasterServer`                           | where to find NEXUS's master server, `https://api.kongor.net` by default  |
     | `Location`                               | the matchmaking region, such as `EU`, or `NEWERTH` for every region       |
     | `ServerNamePrefix`                       | the match server name, with the instance number added to the end          |
     | `UseProxy`                               | whether to run the UDP proxy, which is on by default                      |
     | `CDN`                                    | the CDN to synchronise from, `cdn.kongor.net` by default                  |
     | `ManagementInterfaceAuthenticationToken` | the token for the management endpoints, which are disabled if left unset  |
 </div>
+
+### Master Server Address
+
+`MasterServer` is a host name or an IP address, with an optional port, and without a path or a slash at its end. With `https://` in front of it, COMPEL, the match server manager, and the match servers reach the master server over HTTPS, and with `http://` or nothing in front of it, over plain HTTP.
+
+To host match servers for the official service, the setting must be `https://api.kongor.net`, as it is in the `COMPEL.json` which COMPEL ships with, because the official service does not answer match servers over plain HTTP. For a self-hosted service, whoever runs it chooses between the two, as described in the [HTTPS For The Master Server](/docs/infrastructure/self-hosting-behind-vps/steps-and-configuration#https-for-the-master-server) section.
+
+HTTPS needs a valid certificate from a public authority, which names the address in `MasterServer`. When COMPEL cannot make a secure connection, it logs a line which begins with "No Secure Connection To The Master Server Could Be Made" and ends with the reason, and it keeps waiting. It never falls back to plain HTTP.
 
 ## Ports
 
@@ -68,7 +76,7 @@ The ports above are the defaults. To run a second COMPEL installation on the sam
 
 ## Running Apart From NEXUS
 
-`Gateway` is only the address players reach the match servers at, and `MasterServer` is where COMPEL and the match server manager find NEXUS's master server. When it starts, COMPEL waits until `MasterServer` answers, logging each try ("Is Not Reachable Yet; Trying Again In …"), and Ctrl+C or a container's stop ends the wait. For a local setup, set `Gateway` and `MasterServer` to the local host's addresses.
+`Gateway` is only the address players reach the match servers at, and `MasterServer` is where COMPEL and the match server manager find NEXUS's master server. When it starts, COMPEL waits until `MasterServer` answers, logging each try ("Is Not Reachable Yet"), with the status when it answers with anything but a success, and Ctrl+C or a container's stop ends the wait. For a local setup, set `Gateway` and `MasterServer` to the local host's addresses.
 
 COMPEL may run on another machine than NEXUS, or in another container. NEXUS hands its chat server's host to the match server manager after login, as `ChatServer:Host` in the application host settings, so that host must be an address which COMPEL's machine or container can reach. A connection which cannot be established leaves every match server unauthenticated and therefore unregistered. When both run directly on one machine, outside containers, nothing changes.
 
