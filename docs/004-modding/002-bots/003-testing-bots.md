@@ -109,31 +109,33 @@ The three work together. In each round of its main loop, the match server sleeps
 pwsh ./scripts/Play-Bot-Matches.ps1 -MatchServerPath <folder> -Legion 'GlaciusBot@3|MagmusBot@3' -Hellbourne 'GlaciusBot@1|MagmusBot@1' -Matches 20
 ```
 
-The line-ups swap sides after every match, so that neither profits from the better side. To measure scripts of your own, copy them to the match server first, as described above.
+A line-up is written as described [above](#an-unattended-match), with levels from 1 to 5. In this tool, a bot without a level plays at 1. The line-ups swap sides after every match, so play an even number of matches. Otherwise, one of them profits from the better side.
+
+To measure scripts of your own, copy them to the match server first, as described above. Copy them again after `Test-Bots.ps1`, and change nothing there during a run, or the run ends with an error. Both line-ups play the same scripts, so a changed bot can meet the released one only under another name, with a definition and a hero script of its own.
 
 <div align="center">
     | Parameter            | Purpose |
     |:--------------------:|:----|
     | `-Map` and `-Casual` | another map, and the Casual rules instead of the Normal ones |
-    | `-Parallel`          | how many matches run at the same time, each of which keeps about one processor core busy, at a low priority |
+    | `-Parallel`          | how many matches run at the same time, each of which keeps about one processor core busy, at a low priority, and needs more than half a gigabyte of memory; the default goes by the cores alone |
     | `-MinuteLimit`       | ends a match which takes longer, in minutes of the match; there is also a limit without it, and a low one is a quick way to look at the lanes only |
-    | `-StartPort`         | the first of the ports which the match servers use, two for each match which runs at the same time |
+    | `-StartPort`         | the first of the ports which the match servers use, two for each match which runs at the same time; two runs at the same time need different ones |
     | `-ReportPath`        | the folder for the report, which must not exist yet; without it, a new one in the computer's temporary folder |
 </div>
 
-Ctrl+C stops the run and its match servers, and keeps the report of the matches which were over.
+Stop a run with Ctrl+C, which ends its match servers too, and keeps the report of the matches which were over. If you close the window instead, the match servers go on unseen, and each ends by itself once it has run for some minutes longer than `-MinuteLimit` says, by the clock of the computer. A run in which no match could be counted ends with an error.
 
 ### Reading The Report
 
 The report is written again after every match, so it can be read while the run goes on:
 
-- **`Summary.txt`** says how often each line-up won, with the 95% interval in which its true share of wins most likely lies. It also says how well the bots farmed, and which share of the lane creeps the bots killed or denied themselves, for each lane.
-- **`Matches.csv`** has a row for each match. The result of a match which ended is `Finished`, or `Conceded` when a team gave up. Any other match counts as a win for neither side, and its result explains why: `Crashed` when the match server exited, `Hung` when it stopped writing to its logs, and `Unfinished` when the match reached the limit.
+- **`Summary.txt`** says whether the bots came from `KONGOR/extensions/bots` or from the match server's own files, how many errors their scripts raised, and how often each line-up won, on each side and in all, with the 95% interval in which its true share of wins most likely lies. It also says how well the bots farmed, and which share of the lane creeps the bots killed or denied themselves, for each lane.
+- **`Matches.csv`** has a row for each match. The result of a match which ended is `Finished`, or `Conceded` when a team gave up. Any other match counts as a win for neither side, and its result explains why: `Crashed` when the match server exited, `Hung` when it stopped writing to its logs, and `Unfinished` when the match reached the limit. `ScriptErrors` counts the errors which scripts raised, and `FirstScriptError` is the first, with the file and the line.
 - **`Bots.csv`** has a row for each bot in each match. The columns which end in `InFirstTen` cover the first ten minutes of the match. `Gold` is empty for a match without a winner.
 - **`Lanes.csv`** has a row for each team on each lane of each match. It says how many creeps of both teams died on the lane, and how many of them the bots of this team killed or denied. The other creeps were killed by creeps or towers, or by the enemy's bots.
 - **`servers`** is a folder with everything which the match servers wrote, including the logs which explain why one of them failed.
 
-Look at the logs before the numbers. A script which raises an error in every frame still plays matches and still gets a result, but the result says nothing about the bot.
+Look at the script errors before the numbers. The first lines of `Summary.txt` say how many there were, and name the first one with its file and line. A script which raises an error in every frame still plays matches and still gets a result, but the result says nothing about the bot. The new brain logs each different error only once for each bot, so even a small number can stand for one in every frame.
 
 ## Checking The New Brain
 
@@ -144,7 +146,7 @@ BOTS has checks for the [new brain](/docs/modding/bots/overview#the-scripts-whic
 pwsh ./scripts/Test-Bots.ps1 -MatchServerPath <folder>
 ```
 
-The tool copies the scripts to the match server by itself, and removes everything in `KONGOR/extensions/bots` at the end. If you copied scripts there before, copy them again afterwards. The readme of BOTS describes the other parameters, and how to write a check.
+The tool copies the scripts to the match server by itself, and removes everything in `KONGOR/extensions/bots` at the end. Do not run it while `Play-Bot-Matches.ps1` uses the same match server, because that run would end with an error. If you copied scripts there before, copy them again afterwards. The readme of BOTS describes the other parameters, and how to write a check.
 
 ## What A Result Proves
 
