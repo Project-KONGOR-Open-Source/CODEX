@@ -15,6 +15,7 @@ A script gets one by the item's name in the game's files, from an item, or from 
 ```lua
 local stone = HoN.GetItemDefinition('Item_HomecomingStone')
 
+-- Keeps One Stone At Hand, And Buys The Next One When It Is Used
 if #hero:FindItemInInventory('Item_HomecomingStone') == 0 and self:GetGold() >= hero:GetItemCostRemaining(stone) then
     hero:PurchaseRemaining(stone)
 end

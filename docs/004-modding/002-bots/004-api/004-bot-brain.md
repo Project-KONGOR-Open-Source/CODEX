@@ -100,6 +100,8 @@ Which call an ability needs depends on what a player would do after pressing its
 
 A call which does not fit the target of the ability logs a warning and gives no order. A call for an ability or an item of another team gives no order either, and logs a warning only with the setting `sv_botDebugVision` on. `OrderAbilityPosition` and `OrderItemPosition` also refuse a position which is outside the map, closer than the ability's minimum range, or out of the team's sight for an ability which needs sight, and the warning gives the reason.
 
+No call fits the value `passive`, because such an ability works by itself.
+
 ### Abilities Which Change
 
 A modifier can change the `actiontype` of an ability or an item for a while, for example when a second use ends what the first one began. This function gives the value which holds at the moment. `definition` is what `HoN.GetDefinition(ability:GetTypeName())` returns, which a script should [read once and keep](/docs/modding/bots/api/hon#items-experience-and-definitions):
@@ -118,7 +120,7 @@ local function GetActionType(ability, definition)
 end
 ```
 
-The function does not notice a modifier with a `condition`, which a few items have. `Item_Evasion`, for example, is passive for a ranged hero.
+A few items change their `actiontype` through a modifier with the attribute `condition`, which the function does not notice. `Item_Evasion`, for example, is `passive` for a ranged hero, so ask `hero:GetAttackType()` before you use it.
 
 ### Orders At Trees
 
