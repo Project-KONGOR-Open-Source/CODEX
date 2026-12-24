@@ -10,7 +10,7 @@ slug: ./bot-meta-data
 
 `BotMetaData` is the library for the map data of bots: a net of places on a map, with the ways between them. A bot uses it to know where the lanes are, and to find a way which avoids something, such as an enemy tower. It is a global table, so every script can use it.
 
-The data is in `*.botmetadata` files, each of which is called a layer. BOTS has them in its `metadata` folder. The library knows nothing about the match, so in the words of the [Conventions](/docs/modding/bots/api/conventions#what-a-call-answers), every call here answers "always".
+The data is in `*.botmetadata` files, each of which is called a layer. BOTS has them in its `metadata` folder. The data is the same for both teams and never changes during a match, so the tables on this page have no column "Answers".
 
 ```lua
 BotMetaData.RegisterLayer('/bots/metadata/caldavar.botmetadata')
@@ -40,7 +40,7 @@ local node = BotMetaData.GetClosestNode(hero:GetPosition())
     | `BotMetaData.GetClosestNode(position)`                      | the node which is nearest to a position on the ground; `nil` without an active layer |
     | `BotMetaData.GetAllNodes()`                                 | a table with every node of the layer, under the nodes' indices, so use `pairs` |
     | `BotMetaData.FindPath(start, end[, getCost, getHeuristic])` | a list of nodes, from the one nearest to the start to the one nearest to the end, along the cheapest way; for no way nothing, with a warning |
-    | `BotMetaData.GetClosestNodeOnPath(path, position)`          | the node of a path which is nearest to a position, and its place in the list; never the last node of the path, and `nil` and 0 for a path with a single node |
+    | `BotMetaData.GetClosestNodeOnPath(path, position)`          | the node of a path which is nearest to a position, and as a second value its place in the list; for an empty path nothing, with a warning |
 </div>
 
 ### Changing The Cost Of A Way

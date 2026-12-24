@@ -116,12 +116,24 @@ Ctrl+C stops the run and its match servers, and keeps the report of the matches 
 
 The report is written again after every match, so it can be read while the run goes on:
 
-- **`Summary.txt`** says how often each line-up won, with the 95% interval in which its true share of wins most likely lies, and how well the bots farmed.
+- **`Summary.txt`** says how often each line-up won, with the 95% interval in which its true share of wins most likely lies. It also says how well the bots farmed, and which share of the lane creeps the bots killed or denied themselves, for each lane.
 - **`Matches.csv`** has a row for each match. A match which did not end counts as a win for neither side, and its result says why: `Crashed` when the match server exited, `Hung` when it stopped writing to its logs, and `Unfinished` when the match reached the limit.
 - **`Bots.csv`** has a row for each bot in each match. The columns which end in `InFirstTen` cover the first ten minutes of the match.
+- **`Lanes.csv`** has a row for each team on each lane of each match. It says how many creeps of both teams died on the lane, and how many of them the bots of this team killed or denied. The other creeps were killed by creeps or towers, or by the enemy's bots.
 - **`servers`** is a folder with everything which the match servers wrote, including the logs which say why one of them failed.
 
 Look at the logs before the numbers. A script which raises an error in every frame still plays matches and still gets a result, but the result says nothing about the bot.
+
+## Checking The New Brain
+
+BOTS holds a new brain, which is [unfinished](/docs/modding/bots/overview#the-scripts-which-ship-with-the-game), and checks for it. `Test-Bots.ps1` runs these checks inside short matches, and prints `PASS` or `FAIL` for each of them, with a reason for a `FAIL`:
+
+```powershell
+# In The Context Of The Repository Root
+pwsh ./scripts/Test-Bots.ps1 -MatchServerPath <folder>
+```
+
+The tool copies the scripts to the match server by itself, and removes them at the end. This also removes scripts which you copied there before, so copy them again afterwards. The readme of BOTS describes the other parameters, and how to write a check.
 
 ## What A Result Proves
 

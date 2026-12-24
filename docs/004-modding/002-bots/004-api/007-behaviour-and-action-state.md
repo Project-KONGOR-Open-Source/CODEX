@@ -25,7 +25,7 @@ if behaviour ~= nil then
 end
 ```
 
-Ask for the behaviour again in every frame, and do not keep it. A behaviour ends with its order, and any call but `IsValid` on one which is gone raises an error.
+Ask for the behaviour again in every frame, and do not keep it. A behaviour ends with its order, and every call on a behaviour which is gone raises an error, apart from `IsValid()`.
 
 The column "Answers" uses the words from the [Conventions](/docs/modding/bots/api/conventions#what-a-call-answers). A bot cannot look into the orders of another team's units, whether it sees them or not, just as a player cannot.
 
@@ -45,7 +45,7 @@ The column "Answers" uses the words from the [Conventions](/docs/modding/bots/ap
     | `IsIdle()`                  | own     | whether the unit has nothing to do, which is only ever so while it guards its place or looks for something to attack |
     | `IsChanneling()`            | own     | whether the behaviour channels an ability or an item |
     | `IsForced()`                | own     | whether an effect, and not the player, controls the unit for the moment |
-    | `GetIssuedPlayer()`         | own     | an object for the player who gave the order, which has no calls; nothing if no player did |
+    | `GetIssuedPlayer()`         | own     | the [player](#players) who gave the order; nothing if no player did |
     | `GetMovingActionState()`    | own     | the [action state](#action-states) of moving |
     | `GetAttackingActionState()` | own     | the action state of attacking |
     | `GetCastingActionState()`   | own     | the action state of using an ability or an item |
@@ -61,7 +61,7 @@ The column "Answers" uses the words from the [Conventions](/docs/modding/bots/ap
     | `AttackMove`                            | moves to a position and attacks every enemy on the way |
     | `AttackMoveLeash`                       | does the same along a lane, as creeps do, without leaving the lane too far |
     | `AttackFollow`                          | follows a unit and attacks the enemies near it |
-    | `Hold`, `Stop`                          | holds its position, or has been told to stop |
+    | `Hold`, `Stop`                          | stands where it is and attacks nothing, or has been told to stop |
     | `FollowGuard`                           | follows a unit and attacks the enemies which come near, which is what the order `'Follow'` does |
     | `Guard`, `GuardFollow`                  | guards a place, as creeps without a lane do, or a unit |
     | `Aggro`, `Assist`                       | attacks by itself, or helps an ally |
@@ -73,6 +73,16 @@ The column "Answers" uses the words from the [Conventions](/docs/modding/bots/ap
     | `Wander`, `AggressiveWander`            | wanders about, or attacks what it meets while it does |
     | `Event`                                 | carries out a script of the game's files |
     | `Invalid`                               | has a behaviour which has no name, such as the one that moves items out of the stash |
+</div>
+
+## Players
+
+The object which `GetIssuedPlayer` returns stands for a player, who can be a person or a bot. A script gives it to the bot brain's [`ShareControl`](/docs/modding/bots/api/bot-brain#sharing-control). The object has only one call of its own.
+
+<div align="center">
+    | Call        | Answers | What It Returns |
+    |:------------|:-------:|:----|
+    | `IsValid()` | always  | whether the player is still there |
 </div>
 
 ## Action States

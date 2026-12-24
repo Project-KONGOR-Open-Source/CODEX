@@ -10,7 +10,7 @@ slug: ./globals
 
 The game registers some functions without a library, and some small libraries which have nothing to do with bots. This page lists the ones which are of use in a bot's script. A script calls them by their name alone, such as `Echo('Hello')`, next to [what Lua itself offers](/docs/modding/bots/writing-a-bot#what-lua-offers).
 
-None of them says anything about the match. In the words of the [Conventions](/docs/modding/bots/api/conventions#what-a-call-answers), they answer "always".
+They return the same to every script, whichever team it belongs to, so the tables on this page have no column "Answers".
 
 ## Loading And Running Scripts
 
@@ -160,7 +160,7 @@ memory:Flush()
 
 ## Testing
 
-`Testing` is a library for tests. It creates units, moves them, changes gold and time, and shows what nobody in the match could know. It goes around every rule of the match and of this API, so a bot which plays against people must never use it.
+`Testing` is a library for tests of the game only. It creates units, moves them, changes gold and time, and shows what nobody in the match could know. The rules of the match and of this API do not hold for it, so a bot which plays a match never uses it.
 
 ## What To Leave Alone
 

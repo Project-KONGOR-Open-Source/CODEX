@@ -21,6 +21,7 @@ The bot logic API is the set of functions and objects which the match server giv
     | [Unit](/docs/modding/bots/api/unit)                                             | a hero, a creep, a building, or anything else on the map | `object:GetHeroUnit()`, `HoN.GetUnitsInRadius()`, `HoN.GetHeroes()` | `IUnitEntity` |
     | [Behaviour](/docs/modding/bots/api/behaviour-and-action-state)                  | the order which a unit is carrying out                   | `unit:GetBehavior()`                                                | `IBehavior` |
     | [Action State](/docs/modding/bots/api/behaviour-and-action-state#action-states) | the attack, the cast, or the movement of a unit          | from a behaviour                                                    | `IActionState` |
+    | [Player](/docs/modding/bots/api/behaviour-and-action-state#players)             | the player who gave an order                             | `behaviour:GetIssuedPlayer()`                                       | `CPlayer` |
     | [Ability](/docs/modding/bots/api/ability)                                       | an ability of a unit                                     | `unit:GetAbility()`                                                 | `IEntityAbility` |
     | [Item](/docs/modding/bots/api/item)                                             | an item which a unit carries, or which is in its stash   | `unit:GetItem()`, `unit:GetInventory()`                             | `IEntityItem` |
     | [Item Definition](/docs/modding/bots/api/item-definition)                       | what a kind of item is, whether or not anybody has one   | `HoN.GetItemDefinition()`, `item:GetItemDefinition()`               | `CItemDefinition` |
@@ -48,9 +49,11 @@ A call gives a bot only what a player on its team could see or look up. The colu
 
 A team sees a unit when the unit is in the sight of any of its units or buildings, and is not invisible to them.
 
+**Some calls are about a place and not about a unit,** such as `HoN.GetProjectiles`. When such a call is "seen", its answer holds only what the bot's team sees there, or what the map on its players' screens shows there.
+
 **A unit can change its form.** Some abilities change for a while what is otherwise fixed about a hero, such as its attack type or its primary attribute. The calls which are "always" show such a change only while the bot's team sees the unit. Out of sight, they answer with what the hero is by itself, under the game mode and the options of the match.
 
-**An illusion looks like its hero.** To the other team, it answers the calls which are "always" as its hero does, apart from its [unique ID](/docs/modding/bots/api/unit#identity).
+**An illusion looks like its hero.** To the other team, it answers the calls which are "always" as its hero does, apart from its [unique ID](/docs/modding/bots/api/unit#identity). While it is in sight, its final attack damage, its speed, and its access to the stash are also given as those of its hero, although the true values of an illusion can be lower. Its own team gets the true values.
 
 **Buildings are the exception.** The map shows every building to everybody, so some calls answer about a building out of sight as well. The tables add "buildings always" for these.
 
@@ -63,6 +66,8 @@ if health ~= nil and health < 200 then
     self:OrderEntity(hero, 'Attack', enemy)
 end
 ```
+
+Save the answer in a variable first, as the example does. `tostring(enemy:GetHealth())` raises an error when the call returns nothing, because `tostring` then gets no argument at all.
 
 With the setting `sv_botDebugVision` on, most calls log a warning when they refuse.
 
@@ -77,7 +82,7 @@ With the setting `sv_botDebugVision` on, most calls log a warning when they refu
 
 ## Objects That Are Gone
 
-A unit which was taken off the map can still be in a script's table. Units, abilities, items, item definitions, and behaviours have `IsValid()`, which says whether the object is still there. A call on `nil` raises an error, so check for that first:
+A unit which was taken off the map can still be in a script's table. Units, abilities, items, item definitions, behaviours, and players have `IsValid()`, which says whether the object is still there. A call on `nil` raises an error, so check for that first:
 
 ```lua
 if target ~= nil and target:IsValid() and target:IsAlive() then
@@ -99,8 +104,16 @@ for uniqueID, unit in pairs(HoN.GetHeroes(HoN.GetLegionTeam())) do
 end
 ```
 
+Calls which return anything else, such as `HoN.GetProjectiles` or `unit:GetStates()`, return a list. Walk through a list with `ipairs`:
+
+```lua
+for _, state in ipairs(hero:GetStates()) do
+    Echo(state.name)
+end
+```
+
 ## Wrong Arguments
 
 A missing argument, or a table where a number belongs, raises an error, which ends the callback. A name which does not exist, such as that of an unknown item, only logs a warning, and the call returns nothing. The setting `lua_warningsAsErrors` turns these warnings into errors.
 
-The kind of an object is not checked. A call which gets an ability where it expects a unit can crash the match server.
+An object of the wrong kind, such as an ability in the place of a unit, raises an error as well. This is also true for an argument which can be left out, and for `IsValid()`. An argument which can be left out can also be `nil`.

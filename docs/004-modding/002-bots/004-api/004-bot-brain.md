@@ -26,7 +26,7 @@ The column "Answers" uses the words from the [Conventions](/docs/modding/bots/ap
     | `GetGold()`        | own     | the gold which the bot has |
     | `GetGoldEarned()`  | own     | all the gold which the bot has got so far, spent or not, with its starting gold |
     | `GetGPM()`         | own     | the gold which the bot has earned in each minute of the match, without its starting gold; 0 before the match has begun |
-    | `CanSeeUnit(unit)` | own     | whether the bot's team sees the unit |
+    | `CanSeeUnit(unit)` | own     | whether the bot's team sees the unit; also `true` for a tree which is standing [as far as the team knows](/docs/modding/bots/api/hon#trees-which-fell-out-of-sight) |
 </div>
 
 ## Units
@@ -72,12 +72,14 @@ An order goes the same way as one from a player's game client, and the match ser
 <div align="center">
     | Call                                                             | Answers | What It Does |
     |:-----------------------------------------------------------------|:-------:|:----|
-    | `Order(unit, kind[, queue])`                                     | order   | `'Hold'` has the unit stand where it is and attack what comes into its range, and `'Stop'` has it drop every order, whatever `queue` says |
+    | `Order(unit, kind[, queue])`                                     | order   | `'Stop'` has the unit drop every order, and a hero then attacks by itself what comes near; `'Hold'` has it drop every order as well, but then it stands where it is and attacks **nothing** until it gets another order |
     | `OrderPosition(unit, kind, position[, queue, item, directPath])` | order   | `'Move'` walks to the position, `'Attack'` walks there and attacks every enemy on the way, and `'DropItem'` puts `item` on the ground there |
     | `OrderEntity(unit, kind, target[, queue, item, directPath])`     | order   | `'Attack'` attacks the target, `'Move'` follows it, `'Follow'` follows it and attacks the enemies which come near, `'Touch'` uses it or picks it up, and `'GiveItem'` hands `item` to it |
 </div>
 
 `queue` says what happens to the orders which the unit already has: `'none'`, which is the default, replaces them, `'front'` puts the order before them, and `'back'` after them. `directPath` as `true` walks in a straight line instead of around obstacles.
+
+To stop a unit at once, call `Order` with `'Stop'` and without `queue`. With `'back'`, the unit first carries out the orders which it has. With `'front'`, it stands still for one frame, and then goes on with them.
 
 ### Orders To Abilities And Items
 
@@ -89,14 +91,18 @@ Which call an ability needs depends on what a player would do after pressing its
     | `OrderAbility(ability[, queue])` and `OrderItem(item[, queue])`                                     | order   | need no target, work on the hero itself or everywhere, or are switched on and off |
     | `OrderAbilityEntity(ability, target[, queue])` and `OrderItemEntity(item, target[, queue])`         | order   | need a unit as their target |
     | `OrderAbilityPosition(ability, position[, queue])` and `OrderItemPosition(item, position[, queue])` | order   | need a position as their target |
-    | `OrderAbilityVector(ability, start, end)` and `OrderItemVector(item, start, end)`                   | order   | need a line from one position to another |
-    | `OrderAbilityEntityVector(ability, target, delta)`                                                  | order   | need a unit and a direction; `delta` is a vector which starts at the unit, and not a position; items have no such call |
+    | `OrderAbilityVector(ability, start, end[, queue])` and `OrderItemVector(item, start, end[, queue])` | order   | need a line from one position to another |
+    | `OrderAbilityEntityVector(ability, target, delta[, queue])`                                         | order   | need a unit and a direction; `delta` is a vector which starts at the unit, and not a position; items have no such call |
     | `OrderAbility2(ability[, queue])` and `OrderItem2(item[, queue])`                                   | order   | do something on a right-click of their icon, which is to switch their automatic use on and off |
 </div>
 
-`queue` is a boolean here. As `true`, it puts the order after the ones which the unit already has. The calls which take a vector never queue, even with a further argument.
+`queue` is a boolean here. As `true`, it puts the order after the ones which the unit already has.
 
-An ability with another kind of target logs a warning. `OrderAbilityPosition` and `OrderItemPosition` do nothing, and say nothing, when the position is closer than the ability's minimum range, outside the map, or out of the team's sight for an ability which needs sight.
+A call which does not fit the target of the ability logs a warning and gives no order. So does any of these calls for an ability or an item of another team. `OrderAbilityPosition` and `OrderItemPosition` also refuse a position which is outside the map, closer than the ability's minimum range, or out of the team's sight for an ability which needs sight, and the warning gives the reason.
+
+### Orders At Trees
+
+A tree is a target like any other, for example for an item which cuts trees down. A script cannot know whether a tree out of its team's sight is still standing. When a unit takes up an order at a tree which is gone, it drops what it was doing and stays where it is, and the call which gave the order says nothing about it. From then on, `HoN.GetTreesInRadius` does not list the tree for any bot of the team. The page of `HoN` [says more about such trees](/docs/modding/bots/api/hon#trees-which-fell-out-of-sight).
 
 ## Chat
 
@@ -115,5 +121,22 @@ An ability with another kind of target logs a warning. `OrderAbilityPosition` an
 <div align="center">
     | Call                                       | Answers | What It Does |
     |:-------------------------------------------|:-------:|:----|
-    | `ShareControl(player, share, fullControl)` | order   | always raises an error on a bot brain, so do not call it |
+    | `ShareControl(player, share, fullControl)` | order   | lets another player of the bot's team give orders to the bot's units, or takes this permission back |
 </div>
+
+- `player` is the [player](/docs/modding/bots/api/behaviour-and-action-state#players) whom a behaviour's `GetIssuedPlayer()` returns. For the bot itself and for a player of the other team, the call logs a warning, and nothing happens.
+- `share` is `true` to give the permission, and `false` to take it back.
+- `fullControl` is `true` for all units of the bot. With `false`, the permission is only for the units whose definition allows it, such as couriers.
+
+`ShareControl(player, false, true)` takes back the permission for all units, but the player keeps the one for couriers. `ShareControl(player, false, false)` takes back both.
+
+This gives a player of the team who has just given an order to `ally` control over the bot's courier:
+
+```lua
+local behaviour = ally:GetBehavior()
+local player = behaviour ~= nil and behaviour:GetIssuedPlayer()
+
+if player then
+    self:ShareControl(player, true, false)
+end
+```

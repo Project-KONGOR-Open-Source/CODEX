@@ -195,16 +195,20 @@ An error in a callback ends that call and nothing else. The match server logs it
 
 A mistake which keeps a file from loading is logged in the same way. The bot joins the match all the same, but its callbacks are missing, so it never moves.
 
-:::warning
-    Give each call the kind of object which it expects. The game checks numbers, strings, and vectors, and raises an error for a wrong one. It does not check whether a unit is really a unit: handing over an item instead can crash the match server, which ends the match for everybody in it.
-:::
+A call which gets the wrong kind of value raises an error, and the message names the kind which it expected. A script which hands its hero to `OrderAbility`, for example, reads this in the log:
+
+```
+bad argument #1 to 'OrderAbility' (IEntityAbility expected, got userdata)
+```
+
+`IEntityAbility` is the type name of an ability. The [Conventions](/docs/modding/bots/api/conventions#the-objects) list the type names of all objects.
 
 ## Playing Fair
 
 The API keeps a bot from asking what a player could not know, but it cannot keep a script from every advantage. A bot which is meant to play against people also follows these rules:
 
 - it does not read the global variables or the objects of the other team's bots
-- it does not tell an enemy illusion from its hero by its [unique ID](/docs/modding/bots/api/unit#identity)
+- it does not compare the unique ID of an enemy in sight with those from `HoN.GetHeroes`, which would tell an illusion from its hero; [Unit](/docs/modding/bots/api/unit#which-hero-is-it) shows what to do instead
 - it does not use [`Testing`](/docs/modding/bots/api/globals#testing), or console commands
 
 ## Reading A Script Again

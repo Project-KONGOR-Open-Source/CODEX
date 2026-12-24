@@ -18,11 +18,11 @@ Which script runs in it is up to the bots' definitions, as [Writing A Bot](/docs
     | Call                                | Answers | What It Returns |
     |:------------------------------------|:-------:|:----|
     | `GetTeam()`                         | own     | the number of the team |
-    | `CanSeeUnit(unit)`                  | own     | whether the team sees the unit |
+    | `CanSeeUnit(unit)`                  | own     | whether the team sees the unit, exactly as the [bot brain's](/docs/modding/bots/api/bot-brain#the-bot-and-its-player) call with this name |
     | `GetFrontOfCreepWavePosition(lane)` | own     | where the front of the team's own creeps is in a lane, as a [Vector3](/docs/modding/bots/api/vector3) |
 </div>
 
-`lane` is the name which the map gives to the lane, in capital or small letters: `'top'`, `'middle'`, or `'bottom'`. A map with fewer lanes has only some of them. The position is the point on the lane's path which is nearest to the foremost living creep. While no creep of the team is alive in the lane, it is the place where the team's creeps appear. Its z is always 1, not the height of the ground, and an unknown lane gives the position (0, 0, 1).
+`lane` is the name which the map gives to the lane, in capital or small letters: `'top'`, `'middle'`, or `'bottom'`. A map with fewer lanes has only some of them. The position is the point on the lane's path which is nearest to the foremost living creep. While no creep of the team is alive in the lane, and in the first frame, it is the place where the team's creeps appear. Its z is always 1, not the height of the ground, and an unknown lane gives the position (0, 0, 1).
 
 ## What Does Not Work Here
 

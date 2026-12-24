@@ -18,7 +18,7 @@ local direction, distance = Vector3.Normalize(offset)
 local halfway = hero:GetPosition() + direction * (distance / 2)
 ```
 
-None of this asks anything about the match, so in the words of the [Conventions](/docs/modding/bots/api/conventions#what-a-call-answers), every call here answers "always".
+These calls only calculate, and need nothing from the match. They therefore always return a value, and the tables on this page have no column "Answers".
 
 ## Functions
 
@@ -51,7 +51,7 @@ The functions belong to the library `Vector3`, and are called with a dot.
     | `number / vector`                             | the same as `vector / number`, so not what it looks like |
     | `first == second`                             | whether the two are equal, up to a tiny difference in each number |
     | `tostring(vector)`                            | the three numbers as a text |
-    | `vector:AddAssign(other)`                     | adds the other vector to this one, without making a new vector; do not use what it returns, which is not a proper vector |
+    | `vector:AddAssign(other)`                     | adds the other vector to this one, without making a new vector, and returns this one |
 </div>
 
 Only the first letter of a field's name counts, and a name which means nothing reads as 0 instead of raising an error. A mistake in writing `vector.length` therefore goes unnoticed.

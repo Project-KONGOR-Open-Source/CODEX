@@ -61,6 +61,9 @@ The match server simulates a match in frames of equal length, `svr_gameFPS` of t
 1. The match server collects the units around each bot's hero.
 2. The team brains think, Legion's first.
 3. The bot brains think, one after another. Each bot first gets the events which happened to its hero.
+4. The units act: they walk, attack, and use abilities.
+
+The bots think before the units act, so a bot sees the result of an order, or of a hit, one frame later.
 
 Bots do not think during hero selection or while the match is paused. The setting `sv_botFrameDistribution` can spread the bots over several frames, so that each bot thinks in only one of them.
 
@@ -73,6 +76,8 @@ The game client has its own copy of the definitions, and lists the bots in its m
 ## The Scripts Which Ship With The Game
 
 Every hero has a script in the `heroes/` folder of the BOTS repository's `source/bots/`, which says how the hero learns its abilities, what it buys, and how it uses its abilities. What the heroes have in common is in the shared library: `core.lua` holds the helpers, `behaviorlib.lua` holds behaviours such as attacking creeps, harassing, and retreating, and `botbraincore.lua` runs the behaviour which wants to act the most. The team brain in `teambot/` shares out the lanes, and decides when the team groups up, pushes, and defends.
+
+The `brain/` folder beside them holds a new brain, which all heroes are meant to share. It is unfinished, and the bots which ship with the game run the scripts described above.
 
 Each human player can also hand the control of additional units to a helper script, the one in `aiunitcontrol/`. The helper is a bot brain too, but it is not one of the bots of the match.
 
