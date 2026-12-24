@@ -1,0 +1,214 @@
+---
+sidebar_position: 2
+id: writing-a-bot
+title: Writing A Bot
+description: Writing A Bot
+slug: ./writing-a-bot
+---
+
+# Writing A Bot
+
+This page builds the smallest bot which plays a whole match, and then explains the rules which every script lives by. To follow it, you need a match server which you can start yourself. A match server which [COMPEL](/docs/utilities/compel) set up will do.
+
+A bot needs two files: a definition and a root script. Both go into the match server's `game/bots` folder, as loose files.
+
+## The Definition
+
+Create `game/bots/definitions/example.bot`:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<bot
+    name="ExampleBot"
+    description="bot_description_example"
+    heroname="Hero_Frosty"
+    rootlua="../heroes/example_main.lua"
+    defaultplayername="ExampleBot"
+    precachepath="/heroes/frosty/"
+/>
+```
+
+<div align="center">
+    | Attribute           | Purpose |
+    |:-------------------:|:----|
+    | `name`              | the bot's name, which must be unique; of two bots with the same name, the match server keeps the first and logs a warning about the second |
+    | `heroname`          | the bot's hero, by its name in the game's files, which can differ from the one players know: `Hero_Frosty` is Glacius |
+    | `rootlua`           | the bot's root script, as a path from the folder of the definition |
+    | `teambotname`       | the name of the team brain's definition; without it, the team gets the one which `sv_defaultTeamBotName` names |
+    | `description`       | the key of the bot's description in the string table `interface_bots_en.str`, which the game client shows |
+    | `defaultplayername` | the name which the bot has as a player |
+    | `precachepath`      | the folder of the hero, whose files are loaded in advance |
+    | `unlisted`          | `true` keeps the bot out of the game client's menus |
+</div>
+
+## The Root Script
+
+Create `game/bots/heroes/example_main.lua`:
+
+```lua
+local object = getfenv(0).object
+
+-- The Slots Of The Hero's Abilities, In The Order In Which The Bot Prefers To Learn Them
+local abilitySlots = { 3, 0, 1, 2, 4 }
+
+local startingItems = { 'Item_RunesOfTheBlight', 'Item_HealthPotion', 'Item_MinorTotem' }
+
+local home = nil
+local hasStartingItems = false
+local nextDecisionTime = 0
+
+local function LearnAbilities(hero)
+    for _, slot in ipairs(abilitySlots) do
+        local ability = hero:GetAbility(slot)
+
+        if ability ~= nil and ability:CanLevelUp() then
+            ability:LevelUp()
+        end
+    end
+end
+
+local function BuyStartingItems(hero)
+    for _, itemName in ipairs(startingItems) do
+        hero:PurchaseRemaining(itemName)
+    end
+end
+
+local function ChooseDestination(hero)
+    if hero:GetHealthPercent() < 0.4 then
+        return home, 'Move'
+    end
+
+    return HoN.GetTeamBotBrain():GetFrontOfCreepWavePosition('middle'), 'Attack'
+end
+
+function object:onthink(variables)
+    local hero = self:GetHeroUnit()
+
+    if hero == nil or not hero:IsAlive() then
+        return
+    end
+
+    -- In The First Frame, The Hero Stands Where It Entered The Map
+    if home == nil then
+        home = hero:GetPosition()
+    end
+
+    -- Without Access To The Stash, The Items Would Land In The Stash And Not In The Backpack
+    if not hasStartingItems and hero:GetStashAccess() then
+        hasStartingItems = true
+        BuyStartingItems(hero)
+    end
+
+    if HoN.GetGameTime() < nextDecisionTime then
+        return
+    end
+
+    nextDecisionTime = HoN.GetGameTime() + 500
+
+    LearnAbilities(hero)
+
+    local destination, order = ChooseDestination(hero)
+    self:OrderPosition(hero, order, destination)
+end
+```
+
+The match server runs this file once when the bot is added, and then calls `onthink` in every frame. The bot buys its first items, and walks to the front of its team's creeps in the middle lane, or to the place where they appear while none of them is alive. It attacks what it meets on the way, learns an ability whenever it can, and walks home when it has lost most of its health. It is not a good player, but everything that a better one needs starts here:
+
+- **`object`** is the bot brain. The match server hands it to the script, and calls the functions which the script puts into it.
+- **`GetHeroUnit`** gives the bot's hero, which is where nearly every decision starts.
+- **An order** is given through the bot brain, not through the unit. `OrderPosition` with `'Attack'` sends the hero to a position and has it attack every enemy which it meets on the way, while `'Move'` has it walk past them.
+- **The bot decides twice in a second,** not in every frame. Each order replaces the one before it, so an order in every frame would keep interrupting the hero, and would cost the match server time for nothing.
+
+To play with it, start an [unattended match](/docs/modding/bots/testing-bots#an-unattended-match) with `ExampleBot` in the line-up. In a bot match or a practice match, the match server's console command `AddBot` adds it to a team, 1 for Legion or 2 for Hellbourne:
+
+```
+AddBot 1 ExampleBot
+```
+
+## How Scripts Share One Lua State
+
+All bot scripts of a match server, for both teams, run in one Lua 5.1 state. What this means for a script is easy to get wrong:
+
+- **Global variables are shared.** A global which one bot sets is there for every other bot, those of the enemy team included, and it outlasts the match. Declare every variable `local`, or keep it in `object`.
+- **`object` belongs to one bot.** It is a table, so the script can keep whatever it likes in it. The global with this name is only there while the script's file is being loaded, so read it into a local variable on the first line, as the example does. Every library file has to do the same.
+- **Local variables belong to one bot too,** since the file runs again for each bot.
+- **The game's own tables are shared.** This covers the libraries, such as `HoN`, and the metatables which [`HoN.GetMetatable`](/docs/modding/bots/api/hon#debugging-and-extending) returns. A function which a script adds to one of them is there for every script.
+
+A bot could read what the bots of the enemy team know in this way. A fair bot does not. It keeps what it knows in its own `object`, or in the object of its team brain, which `HoN.GetTeamBotBrain()` returns.
+
+### Loading Other Files
+
+`runfile` runs another script, by its path from the root of the game's files:
+
+```lua
+local object = getfenv(0).object
+
+object.helpers = {}
+
+runfile '/bots/example/helpers.lua'
+```
+
+The file gets the same `object`, and hands its functions over by putting them into it:
+
+```lua
+local object = getfenv(0).object
+local helpers = object.helpers
+
+function helpers.IsHurt(hero)
+    return hero:GetHealthPercent() < 0.4
+end
+```
+
+Do not use `require` for this. It runs a file only once for as long as the match server runs, so the second bot would never get its functions. Neither of the two returns what the file returns.
+
+### What Lua Offers
+
+The standard functions and the `string`, `table`, `math`, and `coroutine` libraries are available. `io`, `os`, `debug`, and `package` are not. The game replaces `print` and `require` with [functions of its own](/docs/modding/bots/api/globals).
+
+## Adding A Team Brain
+
+The example uses the team brain which ships with the game. A bot which needs one of its own names it in its definition, as `teambotname="ExampleTeam"`. The team's definition is a `*.bot` file too, but it has no hero:
+
+```xml
+<?xml version="1.0" encoding="UTF-8"?>
+<bot
+    name="ExampleTeam"
+    rootlua="example_team.lua"
+/>
+```
+
+Its script works like a bot's. Its `object` is a [team brain](/docs/modding/bots/api/team-brain), with fewer calls and only one callback:
+
+```lua
+local object = getfenv(0).object
+
+function object:onthink(variables)
+    self.heroes = HoN.GetHeroes(self:GetTeam())
+end
+```
+
+The team brain thinks before the bots of its team, so in the same frame each of them can read `HoN.GetTeamBotBrain().heroes`. When the bots of a team name different team brains, the team gets each of them, and every bot talks to its own.
+
+## Errors
+
+An error in a callback ends that call and nothing else. The match server logs it with the file and the line, and calls the script again in the next frame. A bot which stands still for a whole match has therefore most likely failed in the same line in every frame, and the log says where.
+
+A mistake which keeps a file from loading is logged in the same way. The bot joins the match all the same, but its callbacks are missing, so it never moves.
+
+:::warning
+    Give each call the kind of object which it expects. The game checks numbers, strings, and vectors, and raises an error for a wrong one. It does not check whether a unit is really a unit: handing over an item instead can crash the match server, which ends the match for everybody in it.
+:::
+
+## Playing Fair
+
+The API keeps a bot from asking what a player could not know, but it cannot keep a script from every advantage. A bot which is meant to play against people also follows these rules:
+
+- it does not read the global variables or the objects of the other team's bots
+- it does not tell an enemy illusion from its hero by its [unique ID](/docs/modding/bots/api/unit#identity)
+- it does not use [`Testing`](/docs/modding/bots/api/globals#testing), or console commands
+
+## Reading A Script Again
+
+A changed script does not need a new match. The console command `ReloadBots` throws away every bot's `object` and runs its root script again, and `ReloadTeamBots` does the same for the team brains. Global variables stay as they are, and so does everything which `require` has loaded. A script starts from nothing in the middle of the match, so the example takes the place where its hero stands at that moment for its home.
+
+With the setting `host_dynamicResReload` on, the match server does this by itself when a definition or a root script changes on the disk. It does not notice a change in a library which the root script runs.

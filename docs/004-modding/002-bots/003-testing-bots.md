@@ -1,0 +1,136 @@
+---
+sidebar_position: 3
+id: testing-bots
+title: Testing Bots
+description: Testing Bots
+slug: ./testing-bots
+---
+
+# Testing Bots
+
+Testing a bot has two stages, and each needs only a match server, and no game client:
+
+1. try a changed script on a match server, and read what it logs
+2. play many matches between two line-ups, much faster than real time, to see which one is better
+
+The tools for both are in the [BOTS](https://github.com/Project-KONGOR-Open-Source/BOTS) repository. They need [PowerShell 7](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell).
+
+## Trying A Script
+
+A match server prefers the loose scripts in its `game/bots` folder to the ones in its archives, so trying a script takes no packing. The following command copies the scripts of a BOTS checkout there. The match server's folder is the one which holds the `game` folder:
+
+```powershell
+# In The Context Of The Repository Root
+pwsh ./scripts/Copy-Bots-To-Match-Server.ps1 -MatchServerPath <folder>
+```
+
+Copy again after each change, and start a new match, or [read the scripts again](/docs/modding/bots/writing-a-bot#reading-a-script-again) in the one which is running. Take the copy away when you are done, because until then it hides the bots which the match server came with, newer ones included:
+
+```powershell
+# In The Context Of The Repository Root
+pwsh ./scripts/Copy-Bots-To-Match-Server.ps1 -MatchServerPath <folder> -Remove
+```
+
+:::note
+    [COMPEL](/docs/utilities/compel) removes every file which is not part of the release when it synchronises at its start, and that includes the copy. Copy after COMPEL has started its match servers, or turn off its `CDNSynchronisation` setting.
+:::
+
+### Finding Mistakes
+
+The match server logs an error in a script with the file and the line. The following helps with the mistakes which raise no error:
+
+- `Echo('...')` prints a line to the match server's console and log.
+- [`HoN.DrawDebugLine`](/docs/modding/bots/api/hon#debugging-and-extending) draws a line on the map for everybody whose game client has the setting `cg_drawDebugLines` on, as long as the match server has `sv_drawDebugLines` on.
+- The setting `sv_botDebugVision` logs a warning whenever a call refuses to answer because the bot's team cannot see the unit.
+- The setting `lua_warningsAsErrors` turns the warnings of the API's calls into errors, which also name the line of the script.
+- The console command `LuaFunctions` prints every call which the match server has registered. A word after it prints only the calls whose names contain it.
+
+### An Unattended Match
+
+A match server can start a match by itself, fill it with bots, and let them play, with nobody at a client. Two settings control this:
+
+- `sv_botAutoMatchDelay` is how long the match server waits after it has become free, in milliseconds. `-1` turns unattended matches off.
+- `sv_botAutoMatchSettings` describes the match, as pairs of a name and a value with a colon between them, and with spaces between the pairs.
+
+<div align="center">
+    | Name                | Value |
+    |:-------------------:|:----|
+    | `map`               | the map to play, without which the match server ends |
+    | `mode`              | the game mode; without it, the match has the map's default mode |
+    | `bots1` and `bots2` | the line-ups of Legion and Hellbourne |
+    | `botdifficulty`     | the level of every bot whose entry has none, from 1 to 5 |
+    | `allowduplicate`    | `true` lets a hero play more than once; without it, a bot whose hero is already in the match is left out without a message |
+</div>
+
+A line-up is a list of bot names with `|` between them. An `@` and a level after a name give that bot a level of its own. In a console script, the value goes into double quotes:
+
+```
+set sv_botAutoMatchSettings "map:caldavar allowduplicate:true bots1:ExampleBot@3 bots2:GlaciusBot@1"
+set sv_botAutoMatchDelay 2000
+```
+
+A name without a definition prints a line on the match server's console, and the match goes on without that bot.
+
+## Playing Faster Than Real Time
+
+A match of bots does not need to take as long as one of people. Three settings let a match server play faster:
+
+<div align="center">
+    | Setting                     | What It Does                                                                                                                                                                                                         | Its Limit |
+    |:---------------------------:|:---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------|:----|
+    | `host_timeScale`            | multiplies the time which passes on the match server, so that at 20 the match server owes twenty seconds of the match for each second on the clock                                                                   | it only sets a goal; a match server which cannot keep up drops the frames it still owes, and the match runs as fast as the processor allows |
+    | `svr_maxFramesPerHostFrame` | how many of the frames which it owes the match server keeps when it has fallen behind, which is about the most that it simulates in a row before it looks after everything else, such as its network and its console | a low value caps the speed however high the time scale is |
+    | `host_sleepMS`              | how long the match server sleeps in each round of its main loop, in milliseconds; at `0` it only gives way to other programs                                                                                         | without a sleep, a match server keeps a processor core busy even when it has nothing to do |
+</div>
+
+The three work together. In each round of its main loop, the match server sleeps for `host_sleepMS`, measures how much time has passed since the round before, multiplies it by `host_timeScale`, and then simulates the frames which fit into that time. When it owes more than one frame above `svr_maxFramesPerHostFrame`, it keeps that many and drops the rest. A match server which plays as fast as it can keeps about one processor core busy, and from there on a higher time scale changes nothing. More matches in the same time then need more match servers side by side, not a higher number.
+
+**The match itself stays the same.** Each frame covers the same length of game time at any speed, so a fast match plays out by the same steps as a slow one. A bot which goes by the [game's own clocks](/docs/modding/bots/api/hon#time) notices no difference.
+
+:::warning
+    Never change `svr_gameFPS` to make a match faster. It sets how much game time a frame covers, so it changes the game itself, and results from such a match say nothing about a real one.
+
+    None of these settings belongs on a match server with real players. Their matches would run too fast to play, or skip.
+:::
+
+## Playing Many Matches
+
+`Play-Bot-Matches.ps1` in BOTS uses the settings above to play any number of matches between two line-ups, several at once, and writes a report:
+
+```powershell
+# In The Context Of The Repository Root
+pwsh ./scripts/Play-Bot-Matches.ps1 -MatchServerPath <folder> -Legion 'GlaciusBot@3|MagmusBot@3' -Hellbourne 'GlaciusBot@1|MagmusBot@1' -Matches 20
+```
+
+The line-ups swap sides after every match, so that neither profits from the better side. To measure scripts of your own, copy them to the match server first, as described above.
+
+<div align="center">
+    | Parameter            | Purpose |
+    |:--------------------:|:----|
+    | `-Map` and `-Casual` | another map, and the Casual rules instead of the Normal ones |
+    | `-Parallel`          | how many matches run at the same time, each of which keeps about one processor core busy, at a low priority |
+    | `-MinuteLimit`       | ends a match which takes longer, in minutes of the match; a low limit is a quick way to look at the lanes only |
+    | `-StartPort`         | the first of the ports which the match servers use, two for each match which runs at the same time |
+    | `-ReportPath`        | the folder for the report, which must not exist yet |
+</div>
+
+Ctrl+C stops the run and its match servers, and keeps the report of the matches which were over.
+
+### Reading The Report
+
+The report is written again after every match, so it can be read while the run goes on:
+
+- **`Summary.txt`** says how often each line-up won, with the 95% interval in which its true share of wins most likely lies, and how well the bots farmed.
+- **`Matches.csv`** has a row for each match. A match which did not end counts as a win for neither side, and its result says why: `Crashed` when the match server exited, `Hung` when it stopped writing to its logs, and `Unfinished` when the match reached the limit.
+- **`Bots.csv`** has a row for each bot in each match. The columns which end in `InFirstTen` cover the first ten minutes of the match.
+- **`servers`** is a folder with everything which the match servers wrote, including the logs which say why one of them failed.
+
+Look at the logs before the numbers. A script which raises an error in every frame still plays matches and still gets a result, but the result says nothing about the bot.
+
+## What A Result Proves
+
+**Few matches prove little.** A line-up which wins 7 of 10 matches may well be the weaker one, because two equal line-ups produce such a result quite often. This is why the report gives an interval and not only a share. As long as the interval of a line-up includes 50%, the matches have not shown which line-up is better. More matches make the interval narrower, but only slowly: half the width takes about four times the matches.
+
+**Compare one change at a time.** Play the changed scripts against the same line-up, on the same map, under the same rules, and with the same number of matches as the scripts before the change.
+
+**Bots against bots show an order, and not a strength.** A bot at level 4 which beats the same bot at level 3 in most matches shows that the levels are in the right order. It does not show how either does against people, who gank, bait, and learn a bot's habits. Only matches with people show that.
