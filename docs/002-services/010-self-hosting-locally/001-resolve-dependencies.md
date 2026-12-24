@@ -45,4 +45,4 @@ dotnet tool restore
 
 ## Source Code
 
-Clone [NEXUS](https://github.com/Project-KONGOR-Open-Source/NEXUS). To have the master server act as the [CDN](/docs/services/content-delivery) locally, also place a copy of GEMINI in the same parent directory, so that the two sit next to each other.
+Clone [NEXUS](https://github.com/Project-KONGOR-Open-Source/NEXUS). To have the master server act as the [CDN](/docs/services/content-delivery) locally, also place a copy of the distributions in the directory which the `LocalDirectory` setting names, in the master server's `appsettings.Development.json`.
