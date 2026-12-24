@@ -139,11 +139,33 @@ The match server runs this file once when the bot is added, and then calls `onth
 - **An order** is given through the bot brain, not through the unit. `OrderPosition` with `'Attack'` sends the hero to a position and has it attack every enemy which it meets on the way, while `'Move'` has it walk past them.
 - **The bot decides at most twice in a second,** not in every frame, and not during a swing. Each order to a position replaces the one before it, and breaks off a swing which has not hit yet. [`GetAttackTiming`](/docs/modding/bots/api/unit#when-an-attack-hits) tells whether the hero swings.
 
-To play with it, start an [unattended match](/docs/modding/bots/testing-bots#an-unattended-match) with `ExampleBot` in the line-up. In a bot match or a practice match, the match server's console command `AddBot` adds it to a team, 1 for Legion or 2 for Hellbourne:
+## The First Match
+
+Copy the scripts of the checkout to the match server, and then let the bot play two short matches against the Glacius which ships with the game. The match server's folder is the one which holds the `game` folder:
+
+```powershell
+# In The Context Of The Repository Root
+pwsh ./scripts/Copy-Bots-To-Match-Server.ps1 -MatchServerPath <folder>
+pwsh ./scripts/Play-Bot-Matches.ps1 -MatchServerPath <folder> -Legion 'ExampleBot' -Hellbourne 'GlaciusBot' -Matches 2 -MinuteLimit 10
+```
+
+The matches run without a window and many times faster than real time, so both together take a few minutes. Windows may ask once whether the match server may use the network. At the end, the tool prints a summary, which begins with something along the lines of:
 
 ```
-AddBot 1 ExampleBot
+Bot Matches On "caldavar" With Normal Rules
+The Bots Came From "KONGOR/extensions/bots", And From The Match Server's Own Files For Whatever Is Not There
+
+Matches: 0 Finished, 0 Conceded, 0 Crashed, 0 Hung, 2 Unfinished
+Script Errors: None
+Crashed And Hung Matches Are Left Out Of All Figures Below, And Unfinished Ones Count For The Farm But Not For The Wins
+
+First Line-Up, On Legion In Match 1: ExampleBot
+    Each Bot For Each Minute Of The Whole Match: 1.08 Last Hits, 0 Denies, And 0 Neutral Creeps
 ```
+
+This says that the match server played the scripts from your checkout, that they raised no errors, and that `ExampleBot` killed creeps, so it reached its lane and fought there. The matches are `Unfinished` because `-MinuteLimit` ended them. [Reading The Report](/docs/modding/bots/testing-bots#reading-the-report) explains the rest.
+
+After each change in the checkout, run both commands again. When you are done, [take the copy away](/docs/modding/bots/testing-bots#trying-a-script).
 
 ## How Scripts Share One Lua State
 
