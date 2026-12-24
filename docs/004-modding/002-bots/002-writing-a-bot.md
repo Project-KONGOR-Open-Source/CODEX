@@ -8,13 +8,26 @@ slug: ./writing-a-bot
 
 # Writing A Bot
 
-This page builds the smallest bot which plays a whole match, and then explains the rules which every script lives by. To follow it, you need a match server which you can start yourself. A match server which [COMPEL](/docs/utilities/compel) set up will do.
+This page builds the smallest bot which plays a whole match, lets it play against a bot which ships with the game, and then explains the rules which every script lives by.
 
-A bot needs two files: a definition and a root script. Both go into the match server's `KONGOR/extensions/bots` folder. Creating them there is enough for this example. Before you use the tools of BOTS, which replace this folder, move your files into a checkout of BOTS, as [Testing Bots](/docs/modding/bots/testing-bots#trying-a-script) explains.
+## What You Need
+
+- a match server, for example one which [COMPEL](/docs/utilities/compel) has set up
+- [Git](https://git-scm.com/downloads) and [PowerShell 7](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell)
+- a checkout of [BOTS](https://github.com/Project-KONGOR-Open-Source/BOTS), the repository with the scripts of the bots, and with the tools which play them
+
+This creates the checkout, and goes into its folder:
+
+```powershell
+git clone https://github.com/Project-KONGOR-Open-Source/BOTS.git
+cd BOTS
+```
+
+A bot needs two files: a definition and a root script. Both go into the checkout, and a tool copies them to the match server.
 
 ## The Definition
 
-Create `KONGOR/extensions/bots/definitions/example.bot`:
+Create `source/bots/definitions/example.bot` in the checkout:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -43,7 +56,7 @@ Create `KONGOR/extensions/bots/definitions/example.bot`:
 
 ## The Root Script
 
-Create `KONGOR/extensions/bots/heroes/example_main.lua`:
+Create `source/bots/heroes/example_main.lua` in the checkout:
 
 ```lua
 local object = getfenv(0).object
@@ -155,7 +168,7 @@ object.helpers = {}
 runfile '/bots/example/helpers.lua'
 ```
 
-The file gets the same `object`, and hands its functions over by putting them into it:
+In the checkout, this file is `source/bots/example/helpers.lua`. It gets the same `object`, and hands its functions over by putting them into it:
 
 ```lua
 local object = getfenv(0).object
