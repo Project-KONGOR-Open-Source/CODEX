@@ -86,6 +86,8 @@ The argument is a table. A field which has no value is `nil`.
 
 ### The Kinds Of Events
 
+In the last column, "damage" stands for the four fields whose names begin with `Damage`, "state" for the three which begin with `State`, and "projectile" for the three which begin with `Projectile`. [The Additional Fields](#the-additional-fields) describes them all.
+
 <div align="center">
     | `Type`                     | When It Happens                                                                                                                                                 | Additional Fields |
     |:--------------------------:|:----------------------------------------------------------------------------------------------------------------------------------------------------------------|:----|
