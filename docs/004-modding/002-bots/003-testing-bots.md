@@ -87,16 +87,16 @@ In a bot match or a practice match, `AddBot 1 ExampleBot` in the match server's 
 pwsh ./scripts/Play-Bot-Matches.ps1 -MatchServerPath <folder> -Legion 'GlaciusBot@3|MagmusBot@3' -Hellbourne 'GlaciusBot@1|MagmusBot@1' -Matches 20
 ```
 
-A line-up is written as described [above](#an-unattended-match), with levels from 1 to 5. In this tool, a bot without a level plays at 1. The line-ups swap sides after every match, so play an even number of matches. Otherwise, one of them profits from the better side.
+A line-up is written as described [above](#an-unattended-match), with levels from 1 to 5. In this tool, a bot without a level plays at 1. The line-ups swap sides after every match, so play an even number of matches. Otherwise, one of them profits from the better side. Windows may ask once whether the match server may use the network.
 
-To measure scripts of your own, copy them to the match server first, as described above. Copy them again after `Test-Bots.ps1`, and change nothing there during a run, or the run ends with an error. Both line-ups play the same scripts, so a changed bot can meet the released one only under another name, with a definition and a hero script of its own.
+To measure scripts of your own, copy them to the match server first, as described above, and change nothing there during a run, or the run ends with an error. Both line-ups play the same scripts, so a changed bot can meet the released one only under another name, with a definition and a hero script of its own.
 
 <div align="center">
     | Parameter            | Purpose |
     |:--------------------:|:----|
     | `-Map` and `-Casual` | another map, and the Casual rules instead of the Normal ones |
-    | `-Parallel`          | how many matches run at the same time, each of which keeps about one processor core busy, at a low priority, and needs more than half a gigabyte of memory; the default goes by the cores alone |
-    | `-MinuteLimit`       | ends a match which takes longer, in minutes of the match; there is also a limit without it, and a low one is a quick way to look at the lanes only |
+    | `-Parallel`          | how many matches run at the same time, each of which keeps about one processor core busy, at a low priority, and needs its own share of memory; the default goes by the cores alone |
+    | `-MinuteLimit`       | ends a match after this many minutes of the match; the default is long enough for a whole match, and a low limit is a quick way to look at the lanes only |
     | `-StartPort`         | the first of the ports which the match servers use, two for each match which runs at the same time; two runs at the same time need different ones |
     | `-ReportPath`        | the folder for the report, which must not exist yet; without it, a new one in the computer's temporary folder |
 </div>
