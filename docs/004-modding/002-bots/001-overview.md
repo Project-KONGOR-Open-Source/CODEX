@@ -64,9 +64,9 @@ The match server simulates a match in frames of equal length, `svr_gameFPS` of t
 
 Bots do not think during hero selection or while the match is paused. The setting `sv_botFrameDistribution` can spread the bots over several frames, so that each bot thinks in only one of them.
 
-## Archives And Loose Files
+## Where Your Own Scripts Go
 
-The game's files are packed in archives, `resources0.s2z` and its siblings in the `game` folder. A file which lies loose in the same folder structure takes the place of the packed one, so a script in `game/bots/heroes/` is used instead of the packed script with the same name. This is how a script is tried without packing anything, and [Testing Bots](/docs/modding/bots/testing-bots) describes the tool for it.
+Your own bots, and your changes to the ones which ship with the game, go into the match server's `KONGOR/extensions` folder, which is there for mods. It has the same folder structure as the game's files, and a file in it takes the place of the released one with the same path: `KONGOR/extensions/bots/heroes/glacius_main.lua` is used instead of `/bots/heroes/glacius_main.lua`. Nothing has to be packed, and [COMPEL](/docs/utilities/compel) keeps the folder as it is when it brings a match server up to date. [Testing Bots](/docs/modding/bots/testing-bots) describes the tool which copies the scripts there.
 
 The game client has its own copy of the definitions, and lists the bots in its menus from there. A bot whose definition only the match server has can play, but does not appear in the menus.
 

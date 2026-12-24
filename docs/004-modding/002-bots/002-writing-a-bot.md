@@ -10,11 +10,11 @@ slug: ./writing-a-bot
 
 This page builds the smallest bot which plays a whole match, and then explains the rules which every script lives by. To follow it, you need a match server which you can start yourself. A match server which [COMPEL](/docs/utilities/compel) set up will do.
 
-A bot needs two files: a definition and a root script. Both go into the match server's `game/bots` folder, as loose files.
+A bot needs two files: a definition and a root script. Both go into the match server's `KONGOR/extensions/bots` folder.
 
 ## The Definition
 
-Create `game/bots/definitions/example.bot`:
+Create `KONGOR/extensions/bots/definitions/example.bot`:
 
 ```xml
 <?xml version="1.0" encoding="UTF-8"?>
@@ -43,7 +43,7 @@ Create `game/bots/definitions/example.bot`:
 
 ## The Root Script
 
-Create `game/bots/heroes/example_main.lua`:
+Create `KONGOR/extensions/bots/heroes/example_main.lua`:
 
 ```lua
 local object = getfenv(0).object

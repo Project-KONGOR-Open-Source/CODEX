@@ -17,7 +17,7 @@ The tools for both are in the [BOTS](https://github.com/Project-KONGOR-Open-Sour
 
 ## Trying A Script
 
-A match server prefers the loose scripts in its `game/bots` folder to the ones in its archives, so trying a script takes no packing. The following command copies the scripts of a BOTS checkout there. The match server's folder is the one which holds the `game` folder:
+Scripts in a match server's `KONGOR/extensions/bots` folder take the place of the released ones, as the [Overview](/docs/modding/bots/overview#where-your-own-scripts-go) explains. The following command copies the scripts of a BOTS checkout there. The match server's folder is the one which holds the `game` folder:
 
 ```powershell
 # In The Context Of The Repository Root
@@ -30,10 +30,6 @@ Copy again after each change, and start a new match, or [read the scripts again]
 # In The Context Of The Repository Root
 pwsh ./scripts/Copy-Bots-To-Match-Server.ps1 -MatchServerPath <folder> -Remove
 ```
-
-:::note
-    [COMPEL](/docs/utilities/compel) removes every file which is not part of the release when it synchronises at its start, and that includes the copy. Copy after COMPEL has started its match servers, or turn off its `CDNSynchronisation` setting.
-:::
 
 ### Finding Mistakes
 
