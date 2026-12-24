@@ -87,9 +87,9 @@ In a bot match or a practice match, `AddBot 1 ExampleBot` in the match server's 
 pwsh ./scripts/Play-Bot-Matches.ps1 -MatchServerPath <folder> -Legion 'GlaciusBot@3|MagmusBot@3' -Hellbourne 'GlaciusBot@1|MagmusBot@1' -Matches 20
 ```
 
-A line-up is written as described [above](#an-unattended-match), with levels from 1 to 5. In this tool, a bot without a level plays at 1. The line-ups swap sides after every match, so play an even number of matches. Otherwise, one of them profits from the better side. Windows may ask once whether the match server may use the network.
+A line-up is written as described [above](#an-unattended-match), with levels from 1 to 5. In this tool, a bot without a level plays at 1. The line-ups swap sides after every match, so play an even number of matches. Otherwise, one of them profits from the better side. Windows may ask once whether the match server may use the network. The tool itself needs no network.
 
-To measure scripts of your own, copy them to the match server first, as described above, and change nothing there during a run, or the run ends with an error. Both line-ups play the same scripts, so a changed bot can meet the released one only under another name, with a definition and a hero script of its own.
+To measure scripts of your own, copy them to the match server first, as [Trying A Script](#trying-a-script) describes, and change nothing there during a run, or the run ends with an error. Both line-ups play the same scripts, so a changed bot can meet the released one only under another name, with a definition and a hero script of its own.
 
 <div align="center">
     | Parameter            | Purpose |

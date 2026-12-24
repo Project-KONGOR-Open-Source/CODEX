@@ -12,7 +12,7 @@ This page builds the smallest bot which plays a whole match, lets it play agains
 
 ## What You Need
 
-- a match server, for example one which [COMPEL](/docs/utilities/compel) has set up
+- a match server which is up to date, for example one which [COMPEL](/docs/utilities/compel) has set up
 - [Git](https://git-scm.com/downloads) and [PowerShell 7](https://learn.microsoft.com/en-us/powershell/scripting/install/installing-powershell)
 - a checkout of [BOTS](https://github.com/Project-KONGOR-Open-Source/BOTS), the repository with the scripts of the bots, and with the tools which play them
 
@@ -149,7 +149,7 @@ pwsh ./scripts/Copy-Bots-To-Match-Server.ps1 -MatchServerPath <folder>
 pwsh ./scripts/Play-Bot-Matches.ps1 -MatchServerPath <folder> -Legion 'ExampleBot' -Hellbourne 'GlaciusBot' -Matches 2 -MinuteLimit 10
 ```
 
-The matches run without a window and many times faster than real time, so both together take a few minutes. Windows may ask once whether the match server may use the network. At the end, the tool prints a summary, which begins with something along the lines of:
+The matches run without a window and many times faster than real time, so both together take a few minutes. Until then, the tool prints where its report goes, and one line for each match which is over. Windows may ask once whether the match server may use the network. The tool itself needs no network. At the end, the tool prints a summary, which begins with something along the lines of:
 
 ```
 Bot Matches On "caldavar" With Normal Rules
@@ -163,7 +163,7 @@ First Line-Up, On Legion In Match 1: ExampleBot
     Each Bot For Each Minute Of The Whole Match: 1.08 Last Hits, 0 Denies, And 0 Neutral Creeps
 ```
 
-This says that the match server played the scripts from your checkout, that they raised no errors, and that `ExampleBot` killed creeps, so it reached its lane and fought there. The matches are `Unfinished` because `-MinuteLimit` ended them. [Reading The Report](/docs/modding/bots/testing-bots#reading-the-report) explains the rest.
+This says that the match server played the scripts from your checkout, that they raised no errors, and that `ExampleBot` killed creeps, so it reached its lane and fought there. The matches are `Unfinished` because `-MinuteLimit` ended them. [Reading The Report](/docs/modding/bots/testing-bots#reading-the-report) explains the rest. If the summary counts script errors instead, [Errors](#errors) explains how to find them.
 
 After each change in the checkout, run both commands again. When you are done, [take the copy away](/docs/modding/bots/testing-bots#trying-a-script).
 
