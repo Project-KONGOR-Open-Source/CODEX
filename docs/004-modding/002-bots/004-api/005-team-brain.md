@@ -24,6 +24,6 @@ Which script runs in it is up to the bots' definitions, as [Writing A Bot](/docs
 
 `lane` is the name which the map gives to the lane, in capital or small letters: `'top'`, `'middle'`, or `'bottom'`. A map with fewer lanes has only some of them. The position is the point on the lane's path which is nearest to the foremost living creep. While no creep of the team is alive in the lane, and in the first frame, it is the place where the team's creeps appear. Its z is always 1, not the height of the ground, and an unknown lane gives the position (0, 0, 1).
 
-## What Does Not Work Here
+## Calls Which Need A Bot
 
-Some calls need the player of a bot. When a team brain makes them, they do nothing: `HoN.GetTeamBotBrain`, `IsDeniable`, `HasDeniablePotential`, `PurchaseRemaining`, `Sell`, `SellBySlot`, and `TeamShare` of a [unit](/docs/modding/bots/api/unit), and `LevelUp` of an [ability](/docs/modding/bots/api/ability).
+A bot's script makes these calls itself, because they need the bot's player: `HoN.GetTeamBotBrain`, `IsDeniable`, `HasDeniablePotential`, `PurchaseRemaining`, `Sell`, `SellBySlot`, and `TeamShare` of a [unit](/docs/modding/bots/api/unit), and `LevelUp` of an [ability](/docs/modding/bots/api/ability). When a team brain makes one of them, nothing happens.
