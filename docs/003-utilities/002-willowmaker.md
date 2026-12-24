@@ -13,7 +13,7 @@ WILLOWMAKER is the Heroes Of Newerth game client launcher for Project KONGOR. It
 ## What It Does
 
 - lets you pick a master server, a CDN, and a user portal, and shows whether each is reachable
-- keeps the game client distribution up to date from the CDN, synchronising only what has changed and removing anything which is no longer part of the distribution, and gives its programs the execute permission on Linux
+- keeps the game client distribution up to date from the CDN, synchronising only what has changed and removing anything which is not part of the distribution, except [your own maps](/docs/modding/map-editor/overview#keeping-your-maps), and gives its programs the execute permission on Linux
 - checks that the system has everything the game needs, then launches the game client, or the map editor
 - checks for new releases on start-up, and updates itself
 
@@ -39,7 +39,9 @@ Before it launches the game client or the map editor, WILLOWMAKER runs the distr
     | custom address   | custom address                                     | custom address      | any other master server        |
 </div>
 
-`cdn.kongor.net` is served by Cloudflare and is the best choice in most cases, while `api.kongor.net/cdn` is served by the master server itself and works as a fallback. See [Content Delivery](/docs/services/content-delivery) for more details.
+`cdn.kongor.net` is served by Cloudflare and is the best choice in most cases, while `api.kongor.net/cdn` is served by the master server itself and works as a fallback. A custom CDN on plain HTTP needs `http://` in front of its address, unless it is reached at `localhost`, `127.0.0.1`, or `[::1]`. See [Content Delivery](/docs/services/content-delivery) for more details.
+
+The game reaches `api.kongor.net` over HTTPS, and `localhost:5555` over plain HTTP. A custom master server is a host, with an optional port, and without a path, such as `api.example.com` or `api.example.com:5555`. With `https://` in front of it, the game reaches it over HTTPS, and with `http://` or nothing in front of it, over plain HTTP. HTTPS needs a certificate from a public authority. The game refuses any other, even where the operating system trusts it and WILLOWMAKER therefore shows the master server as online, as described in the [HTTPS For The Master Server](/docs/infrastructure/self-hosting-behind-vps/steps-and-configuration#https-for-the-master-server) section.
 
 The user portal is where players register and recover a lost password. Its choices follow the master server's, since a portal's accounts exist only on its own master server, and the game reaches it over HTTPS. The login screen's **Create Account** and **Reset Password** open the portal's pages in the player's own browser, and Alt+Home in any in-game page opens the portal's home inside the game. A custom user portal is a host, with an optional port and path, such as `portal.example.com` or `example.com:8443/portal`; a leading `https://` is dropped, and any other scheme makes the address invalid. A custom user portal may be left blank: the game client still launches, and those buttons then say the user portal is not set.
 

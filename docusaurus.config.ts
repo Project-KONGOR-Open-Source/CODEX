@@ -94,7 +94,7 @@ const config: Config = {
     prism: {
       theme: prismThemes.vsLight,
       darkTheme: prismThemes.vsDark,
-      additionalLanguages: ['lua'],
+      additionalLanguages: ['lua', 'powershell', 'csharp', 'bash'],
     },
   } satisfies Preset.ThemeConfig,
 };

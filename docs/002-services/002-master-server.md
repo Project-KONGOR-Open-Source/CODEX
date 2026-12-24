@@ -21,8 +21,8 @@ The master server (`KONGOR.MasterServer`) is the HTTP API which the game client 
 
 ## How It Connects
 
-- listens on port `5555`, over plain HTTP, since that is what the game client speaks
-- is publicly reachable at `http://api.kongor.net`, through the VPS
+- listens on port `5555`, always over plain HTTP, and leaves HTTPS to the gateway in front of it
+- is publicly reachable at `https://api.kongor.net`, through the VPS, which holds the certificate; a self-hosted master server can be served over HTTPS or over plain HTTP, as described in the [HTTPS For The Master Server](/docs/infrastructure/self-hosting-behind-vps/steps-and-configuration#https-for-the-master-server) section
 - stores its data in the [Database](/docs/services/database), keeps sessions and other short-lived state in the [Distributed Cache](/docs/services/distributed-cache), and sends its logs to the [Log Server](/docs/services/log-server)
 
 ## Configuration
