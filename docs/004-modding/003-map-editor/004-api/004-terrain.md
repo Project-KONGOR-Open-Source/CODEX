@@ -46,7 +46,7 @@ MapEdit: ok MapHeightRegion 250 250 252 252 was="10.5 0.0078125 0.0078125 0.0" n
 - A height is a multiple of 1/256, because a map saves heights in such steps.
 - A line in the console or in a request has room for the heights of a small rectangle only. For a larger one, put the line into a change list, which has no such limit.
 - The vertices of a cliff tile cannot be changed while the setting `le_deformLockCliffVerts` is on, which it is unless you turn it off. The same holds for the tool which shapes the ground.
-- Grass moves with the ground, but entities stay at the height which they have. Move them afterwards, with `ground` as their height.
+- [Foliage](/docs/modding/map-editor/api/foliage) moves with the ground, but entities stay at the height which they have. Move them afterwards, with `ground` as their height.
 
 ## Cliffs And Textures
 

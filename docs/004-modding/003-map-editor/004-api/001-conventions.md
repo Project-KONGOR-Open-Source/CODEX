@@ -19,6 +19,7 @@ This page explains what holds for all commands of the map editor, and what the w
     | [Entities](/docs/modding/map-editor/api/entities)                             | read and change what stands on the map, such as trees, buildings, and creatures |
     | [Terrain](/docs/modding/map-editor/api/terrain)                               | read and change the ground: its heights, its textures, its colours, and where cliffs stand |
     | [Blockers](/docs/modding/map-editor/api/blockers)                             | read and change where units can walk, and what blocks sight |
+    | [Foliage](/docs/modding/map-editor/api/foliage)                               | read and change the grass and the flowers on the ground |
     | [Camera And Screenshots](/docs/modding/map-editor/api/camera-and-screenshots) | move the camera, take pictures, and limit how far players can look |
     | [Change Lists](/docs/modding/map-editor/api/change-lists)                     | apply many edits as one |
 </div>
