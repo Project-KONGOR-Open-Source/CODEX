@@ -104,15 +104,18 @@ No call fits the value `passive`, because such an ability works by itself.
 
 ### Abilities Which Change
 
-A modifier can change the `actiontype` of an ability or an item for a while, for example when a second use ends what the first one began. This function gives the value which holds at the moment. `definition` is what `HoN.GetDefinition(ability:GetTypeName())` returns, which a script should [read once and keep](/docs/modding/bots/api/hon#items-experience-and-definitions):
+A modifier can change the `actiontype` of an ability or an item for a while, for example when a second use ends what the first one began. This function gives the value which holds at the moment. When several modifiers hold at once, the one with the highest `modpriority` counts, and the first of them if it is equal. `definition` is what `HoN.GetDefinition(ability:GetTypeName())` returns, which a script should [read once and keep](/docs/modding/bots/api/hon#items-experience-and-definitions):
 
 ```lua
 local function GetActionType(ability, definition)
-    local actionType = definition.attributes.actiontype
+    local actionType, highestPriority = definition.attributes.actiontype, 0
 
     for _, child in ipairs(definition.children) do
-        if child.attributes.actiontype ~= nil and ability:HasModifierKey(child.attributes.key) then
-            actionType = child.attributes.actiontype
+        local attributes = child.attributes
+        local priority = tonumber(attributes.modpriority) or 1
+
+        if attributes.actiontype ~= nil and priority > highestPriority and ability:HasModifierKey(attributes.key) then
+            actionType, highestPriority = attributes.actiontype, priority
         end
     end
 
