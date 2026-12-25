@@ -75,6 +75,12 @@ const config: Config = {
           label: 'Utilities',
         },
         {
+          type: 'docSidebar',
+          sidebarId: 'moddingSidebar',
+          position: 'left',
+          label: 'Modding',
+        },
+        {
           href: 'https://github.com/Project-KONGOR-Open-Source/CODEX',
           position: 'right',
           className: 'header-github-link',
@@ -88,6 +94,7 @@ const config: Config = {
     prism: {
       theme: prismThemes.vsLight,
       darkTheme: prismThemes.vsDark,
+      additionalLanguages: ['lua', 'powershell', 'csharp', 'bash'],
     },
   } satisfies Preset.ThemeConfig,
 };

@@ -80,7 +80,7 @@
 }
 
 
-/* Center The Three DocSidebar Items In Navbar */
+/* Center The Four DocSidebar Items In Navbar */
 .navbar__inner {
   position: relative;
 }
@@ -94,17 +94,21 @@
 }
 
 
-/* Space Out The Three Centred Navigation Links */
+/* Space Out The Four Centred Navigation Links */
 .theme-layout-navbar-left .navbar__item.navbar__link:nth-child(3) {
-  transform: translate(calc(-50% - 11rem), -50%);
+  transform: translate(calc(-50% - 16.5rem), -50%);
 }
 
 .theme-layout-navbar-left .navbar__item.navbar__link:nth-child(4) {
-  transform: translate(-50%, -50%);
+  transform: translate(calc(-50% - 5.5rem), -50%);
 }
 
 .theme-layout-navbar-left .navbar__item.navbar__link:nth-child(5) {
-  transform: translate(calc(-50% + 11rem), -50%);
+  transform: translate(calc(-50% + 5.5rem), -50%);
+}
+
+.theme-layout-navbar-left .navbar__item.navbar__link:nth-child(6) {
+  transform: translate(calc(-50% + 16.5rem), -50%);
 }
 
 
