@@ -17,7 +17,8 @@ This page explains what holds for all commands of the map editor, and what the w
     |:-----------------------------------------------------------------------------:|:----|
     | [Maps](/docs/modding/map-editor/api/maps)                                     | open, make, and save maps, and list what a map can be given |
     | [Entities](/docs/modding/map-editor/api/entities)                             | read and change what stands on the map, such as trees, buildings, and creatures |
-    | [Terrain](/docs/modding/map-editor/api/terrain)                               | read and change the ground: its heights, its textures, and where cliffs stand |
+    | [Terrain](/docs/modding/map-editor/api/terrain)                               | read and change the ground: its heights, its textures, its colours, and where cliffs stand |
+    | [Blockers](/docs/modding/map-editor/api/blockers)                             | read and change where units can walk, and what blocks sight |
     | [Camera And Screenshots](/docs/modding/map-editor/api/camera-and-screenshots) | move the camera, take pictures, and limit how far players can look |
     | [Change Lists](/docs/modding/map-editor/api/change-lists)                     | apply many edits as one |
 </div>
@@ -60,7 +61,7 @@ MapEdit: error MapEntityMove 999999: no entity has index 999999; nothing was cha
 - **Positions** are in game units. The x and y axes lie on the ground, and z is the height.
 - **Tiles** are the squares which the ground is made of, numbered from 0. `MapInfo` prints how long the side of a tile is as `scale`. With a scale of 32, tile 250 starts at 8000.
 - **Vertices** are the corners of the tiles, and the ground has a height at each of them. Vertex 250 is the corner where tile 250 starts. A map has one more vertex than tiles in each direction.
-- **Rectangles** of vertices are given as left, top, right, and bottom, and the right and the bottom are not part of the rectangle. The rectangle `250 250 253 252` has three vertices in each of two rows.
+- **Rectangles** of vertices or tiles are given as left, top, right, and bottom, and the right and the bottom are not part of the rectangle. The rectangle `250 250 253 252` has three vertices in each of two rows.
 - **Angles** are in degrees, in the order pitch, roll, and yaw. Yaw turns an entity on the spot.
 - **Scales** are factors, where 1 is the size of the model.
 

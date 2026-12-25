@@ -1,5 +1,5 @@
 ---
-sidebar_position: 5
+sidebar_position: 9
 id: camera-and-screenshots
 title: Camera And Screenshots
 description: Map Editor API Camera And Screenshots
