@@ -20,6 +20,7 @@ This page explains what holds for all commands of the map editor, and what the w
     | [Terrain](/docs/modding/map-editor/api/terrain)                               | read and change the ground: its heights, its textures, its colours, and where cliffs stand |
     | [Blockers](/docs/modding/map-editor/api/blockers)                             | read and change where units can walk, and what blocks sight |
     | [Foliage](/docs/modding/map-editor/api/foliage)                               | read and change the grass and the flowers on the ground |
+    | [Water](/docs/modding/map-editor/api/water)                                   | read and change rivers and lakes |
     | [Camera And Screenshots](/docs/modding/map-editor/api/camera-and-screenshots) | move the camera, take pictures, and limit how far players can look |
     | [Change Lists](/docs/modding/map-editor/api/change-lists)                     | apply many edits as one |
 </div>
@@ -72,7 +73,7 @@ The map editor saves exactly what you give it, so it refuses a number which it c
 
 ```
 MapEdit: error MapEntityMove: <x>: "8983.6311" is held as 8983.6309; give that value; nothing was changed
-MapEdit: error MapHeight: <height>: "10.001" is not a multiple of 1/256, the steps the height map can save; give 10.0; nothing was changed
+MapEdit: error MapHeight: <height>: "10.001" is not a multiple of 1/256, the steps of the ground's heights; give 10.0; nothing was changed
 ```
 
 Whole numbers are the easiest, and a number from a response can always be given back. Write numbers with a point and without an exponent.
