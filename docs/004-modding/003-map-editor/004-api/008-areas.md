@@ -47,7 +47,7 @@ MapEdit: ok MapAreaDefine area="0" name="area_river" flags="river, water" team="
     | `name`                 | the name of the text which the game shows for the area; if there is no such text, the game shows the name itself |
     | `flags`                | words which say what the area is for, with a comma between them, or `""` for none |
     | `team`                 | whose ground it is: 0 for nobody, 1 for the Legion, 2 for the Hellbourne |
-    | `lane`                 | which lane a hero is missing from: 0 for the top lane, 1 for the middle lane, 2 for the bottom lane |
+    | `lane`                 | the number by which the game notices that a hero has changed lanes: 0 for the top lane, 1 for the middle lane, 2 for the bottom lane |
     | `red`, `green`, `blue` | the colour of the area in the map editor, as three numbers from 0 to 1 with up to four decimals |
     | `area`                 | the number of the area, which only a change list has to give |
 </div>
@@ -94,4 +94,14 @@ A tile belongs to one area or to none. When it gets another area, it leaves the 
 ```
 MapExpectArea 0 absent
 MapAreaDefine area_river river,water 0 0 0 0.15 0.75 0
+MapExpectAreaTile 12 12 16 20 none
+MapAreaTile 12 12 16 20 0
+```
+
+- **To give tiles an area which the map already has,** a change list first has to check the values of this area, because its number can belong to another area on another map. `MapAreaShow` prints the values:
+
+```
+MapExpectArea 0 area_river river,water 0 0 0 0.15 0.75
+MapExpectAreaTile 20 12 24 20 none
+MapAreaTile 20 12 24 20 0
 ```
