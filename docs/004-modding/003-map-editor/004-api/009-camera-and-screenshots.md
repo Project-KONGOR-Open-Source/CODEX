@@ -17,7 +17,7 @@ These commands show you an edit, or show it to somebody who is not at the screen
     |:----------------|:-----------------------------------------|:-------:|:----|
     | `MapLookAt`     | `<x> <y> [<distance> [<pitch> [<yaw>]]]` | control | points the camera at a place on the ground |
     | `MapCameraSet`  | `<x> <y> <z> <pitch> <roll> <yaw>`       | control | puts the camera at a position, with these angles |
-    | `MapCameraShow` |                                          | control | prints where the camera is, and what it looks at |
+    | `MapCameraShow` |                                          | read    | prints where the camera is, and what it looks at |
 </div>
 
 A pitch of -90 looks straight down, and one closer to 0 looks further towards the horizon. The camera jumps to its new place at once.
