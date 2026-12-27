@@ -20,7 +20,9 @@ These commands show you an edit, or show it to somebody who is not at the screen
     | `MapCameraShow` |                                          | read    | prints where the camera is, and what it looks at |
 </div>
 
-A pitch of -90 looks straight down, and one closer to 0 looks further towards the horizon. The camera jumps to its new place at once.
+- **The pitch** of `MapLookAt` goes from -90, which looks straight down, up to but not including 0. A pitch closer to 0 looks further towards the horizon.
+- **What you leave out** comes from the camera of the map editor: the distance is the setting `le_camDistance`, and the pitch is the setting `le_camPitch`. The yaw is 0.
+- **The camera jumps** to its new place at once.
 
 ## Screenshots
 
@@ -34,7 +36,8 @@ A pitch of -90 looks straight down, and one closer to 0 looks further towards th
 
 - The picture goes into the `screenshots` directory in the map editor's [user directory](/docs/modding/map-editor/control-plane#the-user-directory), and the response names the file.
 - The file name has lower case letters, digits, `_`, `-`, and `.` only, and ends in `.png` or `.jpg`. A picture never replaces another one, so choose a new name each time.
-- With `tool`, the picture also shows the markers of the tool which is selected. `MapToolSelect blocker` selects the tool "Blockers", and `MapToolSelect tiledef` the tool "Tile Defs". A wrong name is refused, and the response lists all names.
+- With `tool`, the picture also shows the markers of the tool which is selected. `MapToolSelect blocker` selects the tool "Blockers", and `MapToolSelect tiledef` the tool "Tile Defs". A name which no tool has is refused, and the response lists all names.
+- `MapToolSelect` is refused while somebody paints or drags with a tool.
 
 ## The Bounds Of The Player's View
 
