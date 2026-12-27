@@ -28,12 +28,13 @@ A pitch of -90 looks straight down, and one closer to 0 looks further towards th
     | Command         | Arguments       | Kind    | What It Does |
     |:----------------|:----------------|:-------:|:----|
     | `MapScreenshot` | `<file> [tool]` | control | writes a picture of the map, without the panels of the map editor |
+    | `MapToolSelect` | `<tool\|none>`  | control | selects a tool and shows its panels, as a click on its button does, or leaves the tool with `none` |
     | `MapLogoClose`  |                 | control | closes the logo which covers the map when the map editor starts |
 </div>
 
 - The picture goes into the `screenshots` directory in the map editor's [user directory](/docs/modding/map-editor/control-plane#the-user-directory), and the response names the file.
 - The file name has lower case letters, digits, `_`, `-`, and `.` only, and ends in `.png` or `.jpg`. A picture never replaces another one, so choose a new name each time.
-- With `tool`, the picture also shows the markers of the tool which is selected.
+- With `tool`, the picture also shows the markers of the tool which is selected. `MapToolSelect blocker` selects the tool "Blockers", and `MapToolSelect tiledef` the tool "Tile Defs". A wrong name is refused, and the response lists all names.
 
 ## The Bounds Of The Player's View
 
