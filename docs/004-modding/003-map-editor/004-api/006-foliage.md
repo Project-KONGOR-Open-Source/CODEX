@@ -21,7 +21,7 @@ MapFoliageTile 11 11 17 17 0 /world/foliage/textures/dandelions.tga 2
 MapFoliageVertex 12 12 17 17 0 6 40 40 0 8 1
 ```
 
-A tile already grows some plants when only one of its corners has any. The rectangle of the tiles therefore starts one tile further to the left and to the top than the rectangle of the vertices. Where the plants reach the left or the top edge of the map, there is no such tile, and both rectangles start at 0.
+A tile already grows some plants when only one of its corners has any. The rectangle of the tiles therefore starts one tile further to the left and to the top than the rectangle of the vertices, and has the same right and bottom. At the edges of the map there is no such tile: both rectangles start at 0 at the left and the top edge, and the tiles end one lower than the vertices at the right and the bottom edge.
 
 On a new map, every tile has a checkered texture instead of plants, and every vertex has a density and a scale of 0. The first line alone shows nothing, and the second line alone shows checkered squares.
 
@@ -32,7 +32,7 @@ On a new map, every tile has a checkered texture instead of plants, and every ve
     |:-----------------------|:---------------------------------------------------------------------------------------|:-----:|:----|
     | `MapFoliageTile`       | `<left> <top> <right> <bottom> <layer> <texture> <quads> [<texture> <quads> …]`        | edit  | sets the plants of each tile of a rectangle, row by row, or the same plants for all of them |
     | `MapFoliageTileShow`   | `<left> <top> <right> <bottom> <layer>`                                                | read  | prints the plants of a rectangle of tiles, one line for each row |
-    | `MapExpectFoliageTile` | the same as `MapFoliageTile`                                                           | check | compares the plants of a rectangle of tiles |
+    | `MapExpectFoliageTile` | the same as `MapFoliageTile`                                                           | check | checks the plants of a rectangle of tiles |
 </div>
 
 ```
@@ -40,7 +40,15 @@ MapFoliageTile 20 11 22 12 1 /world/foliage/textures/greengrass.tga 2 /world/fol
 MapEdit: ok MapFoliageTile 20 11 22 12 1 was="$checker 2" now="/world/foliage/textures/greengrass.tga 2 /world/foliage/textures/briar.tga 3" history="3"
 ```
 
-- The texture is the picture of the plant. Its name ends in `.tga`, even where the game has the file in another format.
+`MapFoliageTileShow` prints the texture and the quads of each tile:
+
+```
+MapFoliageTileShow 20 11 22 12 1
+MapEdit: foliagetiles tile="20 11" layer="1" foliage="/world/foliage/textures/greengrass.tga 2 /world/foliage/textures/briar.tga 3"
+MapEdit: ok MapFoliageTileShow 20 11 22 12 1
+```
+
+- The texture is the picture of the plant, and [`MapList foliage`](/docs/modding/map-editor/api/maps#finding-names) prints the ones which the game has. Its name ends in `.tga`, even where the game has the file in another format.
 - The quads are the flat pictures which cross each other in one tuft, from 1 to 255. The maps of the game use 2 almost everywhere.
 
 ## How Many, And How Large
@@ -50,13 +58,23 @@ MapEdit: ok MapFoliageTile 20 11 22 12 1 was="$checker 2" now="/world/foliage/te
     |:-------------------------|:-----------------------------------------------------------------------------------------------------------------------------------------|:-----:|:----|
     | `MapFoliageVertex`       | `<left> <top> <right> <bottom> <layer> <density> <width> <height> <width-variance> <height-variance> <scale> [<density> …]`              | edit  | sets the six values of each vertex of a rectangle, row by row, or the same six for all of them |
     | `MapFoliageVertexShow`   | `<left> <top> <right> <bottom> <layer>`                                                                                                  | read  | prints the six values of each vertex of a rectangle, one line for each row |
-    | `MapExpectFoliageVertex` | the same as `MapFoliageVertex`                                                                                                           | check | compares the values of a rectangle of vertices |
+    | `MapExpectFoliageVertex` | the same as `MapFoliageVertex`                                                                                                           | check | checks the six values of each vertex of a rectangle |
 </div>
 
 ```
 MapFoliageVertex 12 12 17 17 0 6 40 40 0 8 1
 MapEdit: ok MapFoliageVertex 12 12 17 17 0 was="0.0 32.0 32.0 0.0 0.0 0.0" now="6.0 40.0 40.0 0.0 8.0 1.0" history="2"
 ```
+
+`MapFoliageVertexShow` prints six numbers for each vertex. Here they are the values of the vertices `12 12` and `13 12`:
+
+```
+MapFoliageVertexShow 12 12 14 13 0
+MapEdit: foliagevertices vertex="12 12" layer="0" foliage="6.0 40.0 40.0 0.0 8.0 1.0 6.0 40.0 40.0 0.0 8.0 1.0"
+MapEdit: ok MapFoliageVertexShow 12 12 14 13 0
+```
+
+A line with six values for each vertex gets too long for the console after a few vertices. [Long Lines](/docs/modding/map-editor/api/conventions#long-lines) explains what to do then.
 
 <div align="center">
     | Value                             | What It Means | Steps | Highest |
@@ -76,8 +94,9 @@ MapEdit: error MapFoliageVertex: <density>: "0.3" is not a multiple of 1/32, the
 ## Good To Know
 
 - **A sensible density** is between 1 and 16, which is the highest one in the maps of the game. No more than 128 tufts stand on a tile.
-- **Very small tufts are not drawn:** those whose height multiplied by the scale is 20 or less, those whose width multiplied by the scale is 5 or less, and those on a tile where the scale is 0.25 or less at all four corners.
-- **There is a limit for dense foliage.** Each square of 16 by 16 tiles shows fewer than 8,192 quads of the same plant on the same layer, and leaves out the rest. A density of 16 with 2 quads on every tile reaches this limit.
+- **Foliage is drawn only near the camera.** The setting `scene_foliageDrawDistance` decides how near, so look at new foliage from close by, and `gfx_foliage` has to be on.
+- **Very small tufts are not drawn.** Each player's settings `vid_foliageMinHeight`, `vid_foliageMinWidth`, and `vid_foliageMinScale` decide what is too small: the height multiplied by the scale, the width multiplied by the scale, and the scale at the four corners of a tile.
+- **There is a limit for dense foliage.** Each square of tiles which the game draws in one piece shows a limited number of quads of the same plant on the same layer, and leaves out the rest. A high density with several quads on every tile reaches this limit.
 - **Nothing grows on steep ground.** The setting `vid_foliageMaxSlope` decides how steep the ground can be. Tiles which are hidden for a cliff keep their foliage, so set the density there to 0.
 - **Foliage is only decoration.** It does not stop units, and it does not hide them. Players can reduce it or turn it off in their graphics options.
 - **To compare two screenshots,** set `vid_foliageAnimateStrength` to 0 first, because the wind moves the foliage. Loading a map brings back the value which was saved with it. The tufts also stand in slightly different places on Windows and on Linux.
