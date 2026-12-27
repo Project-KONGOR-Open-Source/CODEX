@@ -55,7 +55,7 @@ MapEdit: ok MapInfo
     | `RedoChange` | makes it again, as Ctrl+Y does |
 </div>
 
-The two have no response. `MapInfo` prints where the history stands: `history="11 13"` means that 11 of its 13 steps are applied. Each edit is one step, and so is a whole change list.
+The two print no line which starts with `MapEdit:`. `MapInfo` prints where the history stands: `history="11 13"` means that 11 of its 13 steps are applied. Each edit is one step, and so is a whole change list.
 
 ## Finding Names
 
