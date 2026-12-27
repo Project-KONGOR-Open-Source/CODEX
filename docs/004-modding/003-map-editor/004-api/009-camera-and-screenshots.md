@@ -24,7 +24,7 @@ These commands show you an edit, or show it to somebody who is not at the screen
 - **What you leave out** comes from the camera of the map editor: the distance is the setting `le_camDistance`, and the pitch is the setting `le_camPitch`. The yaw is 0.
 - **The camera jumps** to its new place at once.
 
-## Screenshots
+## Screenshots And Tools
 
 <div align="center">
     | Command         | Arguments       | Kind    | What It Does |
@@ -37,7 +37,7 @@ These commands show you an edit, or show it to somebody who is not at the screen
 - The picture goes into the `screenshots` directory in the map editor's [user directory](/docs/modding/map-editor/control-plane#the-user-directory), and the response names the file.
 - The file name has lower case letters, digits, `_`, `-`, and `.` only, and ends in `.png` or `.jpg`. A picture never replaces another one, so choose a new name each time.
 - With `tool`, the picture also shows the markers of the tool which is selected. `MapToolSelect blocker` selects the tool "Blockers", and `MapToolSelect tiledef` the tool "Tile Defs". A name which no tool has is refused, and the response lists all names.
-- `MapToolSelect` is refused while somebody paints or drags with a tool.
+- `MapToolSelect` is refused while somebody paints or drags with a tool. So is `MapScreenshot` without `tool`, because it leaves the tool for the picture. A drag with the tools for lights, sounds, occluders, and the nodes of the bots does not stop the picture, and the picture ends the drag.
 
 ## The Bounds Of The Player's View
 

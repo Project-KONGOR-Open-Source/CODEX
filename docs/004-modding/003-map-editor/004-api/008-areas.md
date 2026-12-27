@@ -110,7 +110,7 @@ A line with a value for each tile soon gets too long for the console. [Long Line
 
 - **To take back a new area,** use `UndoChange` while the map is still open. No command and no panel changes or deletes an area.
 - **A name can be used once.** A second area with the same name is refused.
-- **To see the areas in a screenshot,** enter `MapToolSelect tiledef`, and then use [`MapScreenshot`](/docs/modding/map-editor/api/camera-and-screenshots#screenshots) with the word `tool`.
+- **To see the areas in a screenshot,** enter `MapToolSelect tiledef`, and then use [`MapScreenshot`](/docs/modding/map-editor/api/camera-and-screenshots#screenshots-and-tools) with the word `tool`.
 - **A team or a lane of 4294967295** in a response means that the map gives the area none. Older maps can have such areas. `MapExpectArea` takes the number, and `MapAreaDefine` does not.
 - **In a change list,** `MapAreaDefine` needs the number of the area as its last value, and a line before it has to check that this number is `absent`. The number is always the next one which is free. It is the same as the number of areas, which the last line of `MapAreaShow` prints as `areas`:
 
