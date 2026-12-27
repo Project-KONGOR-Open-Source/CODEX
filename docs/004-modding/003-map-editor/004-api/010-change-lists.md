@@ -8,7 +8,7 @@ slug: ./change-lists
 
 # Change Lists
 
-A change list is a text file with edit and check commands, one on each line. The map editor applies it as a whole or not at all, and the whole list is one step in the history.
+A change list is a text file in UTF-8 with edit and check commands, one on each line. The map editor applies it as a whole or not at all, and the whole list is one step in the history.
 
 <div align="center">
     | Command         | Arguments        | Kind    | What It Does |
@@ -37,15 +37,46 @@ MapTileCliff 284 54 0
 
 - **Lines which start with `//`** are comments, and empty lines are ignored.
 - **Only the double quote is special.** An argument with a space in it needs double quotes, and a double quote inside such an argument is written twice, as in `MapEntitySet 0 name "the ""old"" oak"`. The other [special characters](/docs/modding/map-editor/control-plane#special-characters) of the console have no meaning in a list.
+- **The names of the commands** are written exactly as the tables have them, with their capital letters.
 - **Only edits and checks** can be in the list. It cannot load or save a map, or move the camera.
-- **A check comes first.** Before the first edit of anything which is already on the map, a line has to check what is there. For textures, heights, colours, blockers, foliage, water, and areas, the check names the same rectangle as the edit. The check for an edit of a single tile or a single vertex names it as a rectangle too: x y x+1 y+1. Before a new entity or a new area, a line has to check that its index or its number is `absent`. Before `MapAreaTile` gives an area to a tile, a line has to check the values of this area with `MapExpectArea`, or make the area. This way, a list which was written for another version of the map stops, and does not change the wrong thing.
+- **A check comes first.** Before the first edit of anything which is already on the map, a line has to check what is there. [Checks](#checks) has the rules. This way, a list which was written for another version of the map stops, and does not change the wrong thing.
 - **All numbers are written out.** `ground` and `keep` are not allowed, `MapEntityCreate` needs an index, and `MapAreaDefine` needs a number, so that the list does the same thing every time.
 
-The responses of the read commands and of the edits hold the values in the form in which a list takes them, so a list can be put together from edits which you tried by hand.
+The read commands print the values in the form in which a list takes them, row by row. An edit prints them in `was` and `now` in the same form, or once if all of them are the same, which a list takes as well. A list can therefore be put together from edits which you tried by hand.
+
+For a very large rectangle, and for `MapTileTextureFill`, `was` and `now` are a summary, such as `0.0 to 12.5`, which a list does not take. Read such a rectangle with its read command first.
+
+### Checks
+
+<div align="center">
+    | Before This Edit | The List Needs This Check |
+    |:-----------------|:----|
+    | `MapEntityMove`, `MapEntityRotate`, `MapEntityScale`, `MapEntitySet`, `MapEntityDelete` | `MapExpectEntity` with the index |
+    | `MapTileCliff` | `MapExpectTile` with the tile |
+    | `MapTileTexture`, `MapTileTextureFill` | `MapExpectTileTexture` with the rectangle and the layer |
+    | `MapHeight`, `MapHeightFill`, `MapHeightRegion` | `MapExpectHeight` with the rectangle |
+    | `MapVertexColour`, `MapBlocker`, `MapVisionBlocker`, `MapWaterTile`, `MapWaterVertex`, `MapAreaTile` | the check of the same name, such as `MapExpectBlocker`, with the rectangle |
+    | `MapFoliageTile`, `MapFoliageVertex` | the check of the same name with the rectangle and the layer |
+    | `MapCameraBounds` | `MapExpectCameraBounds` |
+    | `MapEntityCreate` | `MapExpectEntity <index> absent` |
+    | `MapAreaDefine` | `MapExpectArea <area> absent` |
+</div>
+
+- **The rectangle** of the check is the same one as that of the edit.
+- **A single vertex or tile,** as in `MapHeight` and `MapTileTexture`, is a rectangle in the check, and its right and its bottom are one higher:
+
+```
+MapExpectHeight 5 5 6 6 0
+MapHeight 5 5 3
+```
+
+- **An entity** is checked with `MapExpectEntity`, which compares its type, its model, its position, its angles, and its scale. `MapExpectEntityField` alone also counts as a check, but a value such as `team 0` is the same for many entities.
+- **An area which `MapAreaTile` gives to a tile** needs a line of its own before it, which checks the values of this area with `MapExpectArea`, or makes the area with `MapAreaDefine`.
+- **When two edits of a list overlap,** the check of the second one expects what the first one has left.
 
 ### A List For A New Map
 
-A list which builds a map from nothing starts with the line `// MapEdit: new`. It then needs no checks for the ground, because the ground of a new map is known. New entities, new areas, and the camera bounds still need theirs. Such a list only runs on a map which `MapNew` has just made.
+A list which builds a map from nothing starts with the line `// MapEdit: new`. It then needs no checks for cliffs, textures, heights, colours, blockers, foliage, water, and the areas of tiles, because a new map has the same values everywhere. New entities, new areas, and the camera bounds still need theirs, and so does an area which `MapAreaTile` gives to a tile. Such a list only runs on a map which `MapNew` has just made.
 
 ## Running One
 
@@ -58,6 +89,34 @@ MapEdit: ~/ring-of-trees.txt:2: ok MapExpectEntity 6583 absent
 MapEdit: ok MapApplyEdits ~/ring-of-trees.txt edits="8" checks="8" history="1"
 ```
 
+The `history` of a line is the one from before the list, and the last line has the new one. While a list runs, every other edit, save, load, new map, and list is refused.
+
+### When A List Fails
+
+The response names the file and the line, and says what was wrong and what happened to the map. Here are three ways in which the list above can fail.
+
+Without the check in front of `MapEntityScale`, the list breaks a rule, and no line is applied:
+
+```
+MapEdit: error MapApplyEdits ~/my-changes.txt: line 2: MapEntityScale 470: no earlier line checks the entity before this line edits it; nothing was changed
+```
+
+On a map where the tile has been changed already, the second check fails, and the edit before it is undone:
+
+```
+MapEdit: ~/my-changes.txt:2: ok MapExpectEntity 470
+MapEdit: ~/my-changes.txt:3: ok MapEntityScale 470 was="6.2071" now="6.6000" history="1"
+MapEdit: error ~/my-changes.txt:6: MapExpectTile 284 54: found cliff "0", expected "1"; the 1 edit of this run was undone
+```
+
+If the list is applied a second time, its first check fails:
+
+```
+MapEdit: error ~/my-changes.txt:2: MapExpectEntity 470: found scale "6.6000", expected "6.2071"; no edit had been made
+```
+
+### Saving The Result
+
 The map is not saved. To get the same file every time, load the original map, apply the list once, and save the result under a new name.
 
 ## Watching One
@@ -67,7 +126,7 @@ Two settings let you follow a list while it is applied. Set them before you star
 <div align="center">
     | Setting          | What It Does |
     |:----------------:|:----|
-    | `map_editPace`   | waits this many milliseconds between the lines; at `0`, the whole list is applied at once |
+    | `map_editPace`   | waits this many milliseconds between the lines; at `0`, the whole list is applied at once, and a number above the limit is refused |
     | `map_editFollow` | `true` moves the camera to each edit |
 </div>
 
@@ -75,5 +134,7 @@ Two settings let you follow a list while it is applied. Set them before you star
 set map_editPace 500
 set map_editFollow true
 ```
+
+`MapApplyEdits` with `check` uses neither setting.
 
 [A Ring Of Trees](/docs/modding/map-editor/ring-of-trees) uses both.
