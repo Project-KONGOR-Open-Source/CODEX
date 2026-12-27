@@ -15,7 +15,7 @@ The map editor has one map open at a time, and every command works on that one. 
 <div align="center">
     | Command   | Arguments                                                   | Kind    | What It Does |
     |:----------|:------------------------------------------------------------|:-------:|:----|
-    | `MapInfo` |                                                             | read    | prints the name of the map, its size, how many entities it has, its highest index, its bounds, and where the history stands |
+    | `MapInfo` |                                                             | read    | prints the name of the map, how many tiles it has, its scale, the size of its cliffs, how many entities it has, its highest index, its bounds, and where the history stands |
     | `MapLoad` | `<name>`                                                    | control | opens a map |
     | `MapSave` | `<name>`                                                    | control | saves the map under the name, with `map_` in front of it, and prints the name and the file |
     | `MapNew`  | `<name> <size> <scale> [<texel-density> [<texture-scale>]]` | control | makes a new, empty map |
@@ -33,6 +33,18 @@ The map editor has one map open at a time, and every command works on that one. 
 MapNew lava_lake 5 64
 MapEdit: ok MapNew lava_lake tiles="32 32" scale="64.0000"
 ```
+
+`MapInfo` prints both for the open map:
+
+```
+MapInfo
+MapEdit: info name="lava_lake" tiles="32 32" scale="64.0000" cliffsize="4" entities="0" highestindex="NULL" camerabounds="0.0000 0.0000 2048.0000 2048.0000" gamebounds="0.0000 0.0000 2048.0000 2048.0000" history="0 0"
+MapEdit: ok MapInfo
+```
+
+- **`cliffsize`** is how many tiles a piece of a cliff is long and wide.
+- **`highestindex`** is the highest index of an entity, and `NULL` on a map without entities.
+- **`camerabounds`** is the part of the map in which players can move their view, and [`MapCameraBounds`](/docs/modding/map-editor/api/camera-and-screenshots#the-bounds-of-the-players-view) sets it. `gamebounds` is the part which units cannot leave.
 
 ## Undoing
 
