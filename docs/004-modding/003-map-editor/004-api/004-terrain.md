@@ -13,12 +13,13 @@ The ground is a grid of square tiles. Each corner of a tile, called a vertex, ha
 ## Reading
 
 <div align="center">
-    | Command               | Arguments                       | Kind | What It Does |
-    |:----------------------|:--------------------------------|:----:|:----|
-    | `MapPointShow`        | `<x> <y>`                       | read | prints the height of the ground at a position, and the tile there |
-    | `MapTileShow`         | `<tile-x> <tile-y>`             | read | prints a tile: whether its ground is hidden for a cliff, the heights of its corners, and its textures |
-    | `MapHeightShow`       | `<left> <top> <right> <bottom>` | read | prints the heights of a rectangle of vertices, one line for each row |
-    | `MapVertexColourShow` | `<left> <top> <right> <bottom>` | read | prints the colours of a rectangle of vertices, one line for each row |
+    | Command               | Arguments                               | Kind | What It Does |
+    |:----------------------|:----------------------------------------|:----:|:----|
+    | `MapPointShow`        | `<x> <y>`                               | read | prints the height of the ground at a position, and the tile there |
+    | `MapTileShow`         | `<tile-x> <tile-y>`                     | read | prints a tile: whether its ground is hidden for a cliff, the heights of its corners, and its textures |
+    | `MapTileTextureShow`  | `<left> <top> <right> <bottom> <layer>` | read | prints the textures of one layer of a rectangle of tiles, one line for each row |
+    | `MapHeightShow`       | `<left> <top> <right> <bottom>`         | read | prints the heights of a rectangle of vertices, one line for each row |
+    | `MapVertexColourShow` | `<left> <top> <right> <bottom>`         | read | prints the colours of a rectangle of vertices, one line for each row |
 </div>
 
 ```
@@ -66,7 +67,7 @@ MapTileTexture 250 250 0 /world/terrain/textures/reborn_dirt_d.tga /world/terrai
 
 `MapTileCliff` changes only the ground. The cliff itself is an entity, which `MapEntityCreate` makes.
 
-The map editor's own textures, such as `$checker` and `$flat_dull`, can be used too. In the console the `$` is written as `\$`, and in a change list as it is.
+The map editor's own textures, such as `$checker` and `$flat_dull`, can be used too. In the console the `$` is written as `\$`, and in a change list as it is. The names of all other textures and normal maps end in `.tga`, even where the game has the file in another format.
 
 ## Colours
 
@@ -99,10 +100,10 @@ The first rectangle counts tiles, and the second one counts vertices. The tiles 
 ## Checking
 
 <div align="center">
-    | Command                 | Arguments                                                     | Kind  | What It Checks |
-    |:------------------------|:--------------------------------------------------------------|:-----:|:----|
-    | `MapExpectTile`         | `<tile-x> <tile-y> <0\|1>`                                    | check | whether the ground of the tile is hidden, as `MapTileCliff` sets it |
-    | `MapExpectTileTexture`  | `<tile-x> <tile-y> <layer> <texture> <normal-map> <material>` | check | the texture of one layer of a tile |
-    | `MapExpectHeight`       | `<left> <top> <right> <bottom> <height> [<height> …]`         | check | the heights of a rectangle, given as `MapHeightRegion` takes them |
-    | `MapExpectVertexColour` | the same as `MapVertexColour`                                 | check | the colours of a rectangle |
+    | Command                 | Arguments                                                                                                       | Kind  | What It Checks |
+    |:------------------------|:----------------------------------------------------------------------------------------------------------------|:-----:|:----|
+    | `MapExpectTile`         | `<tile-x> <tile-y> <0\|1>`                                                                                      | check | whether the ground of the tile is hidden, as `MapTileCliff` sets it |
+    | `MapExpectTileTexture`  | `<left> <top> <right> <bottom> <layer> <texture> <normal-map> <material> [<texture> <normal-map> <material> …]` | check | the texture of one layer of a rectangle of tiles, once for all of them or once for each |
+    | `MapExpectHeight`       | `<left> <top> <right> <bottom> <height> [<height> …]`                                                           | check | the heights of a rectangle, given as `MapHeightRegion` takes them |
+    | `MapExpectVertexColour` | the same as `MapVertexColour`                                                                                   | check | the colours of a rectangle |
 </div>
