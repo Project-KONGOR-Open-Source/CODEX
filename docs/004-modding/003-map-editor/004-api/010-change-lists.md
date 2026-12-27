@@ -44,7 +44,7 @@ MapTileCliff 284 54 0
 
 The read commands print the values in the form in which a list takes them, row by row. An edit prints them in `was` and `now` in the same form, or once if all of them are the same, which a list takes as well. A list can therefore be put together from edits which you tried by hand.
 
-For a very large rectangle, and for `MapTileTextureFill`, `was` and `now` are a summary, such as `0.0 to 12.5`, which a list does not take. Read such a rectangle with its read command first.
+If the values of a very large rectangle differ, `was` and `now` are a summary, such as `0.0 to 12.5` for heights. If the tiles had different textures before a `MapTileTextureFill`, its `was` names each of them only once, with commas between them. A list takes neither, so read such a rectangle with its read command first.
 
 ### Checks
 
@@ -126,7 +126,7 @@ Two settings let you follow a list while it is applied. Set them before you star
 <div align="center">
     | Setting          | What It Does |
     |:----------------:|:----|
-    | `map_editPace`   | waits this many milliseconds between the lines; at `0`, the whole list is applied at once, and a number above the limit is refused |
+    | `map_editPace`   | waits this many milliseconds between the lines; at `0`, the whole list is applied at once; with a number above the limit, the list is refused, and the response names the limit |
     | `map_editFollow` | `true` moves the camera to each edit |
 </div>
 
