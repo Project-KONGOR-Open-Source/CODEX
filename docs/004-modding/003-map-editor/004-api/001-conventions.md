@@ -22,7 +22,7 @@ This page explains what holds for all commands of the map editor, and what the w
     | [Foliage](/docs/modding/map-editor/api/foliage)                               | read and change the grass and the flowers on the ground |
     | [Water](/docs/modding/map-editor/api/water)                                   | read and change rivers and lakes |
     | [Areas](/docs/modding/map-editor/api/areas)                                   | give names to parts of the ground, such as the river and the lanes |
-    | [Camera And Screenshots](/docs/modding/map-editor/api/camera-and-screenshots) | move the camera, take pictures, and limit how far players can look |
+    | [Camera And Screenshots](/docs/modding/map-editor/api/camera-and-screenshots) | move the camera, select a tool, take pictures, and limit how far players can look |
     | [Change Lists](/docs/modding/map-editor/api/change-lists)                     | apply many edits as one |
 </div>
 
@@ -34,7 +34,7 @@ The map editor explains its own commands too, always for the version which you h
     | `MapHelp` | `[<command>]` | control | prints every command with its arguments and its meaning, or only the one which is named |
 </div>
 
-In the column "Arguments", `<…>` stands for a value which you give, and an argument in square brackets can be left out. A `|` stands between two choices, as in `<0|1>`, and `…` means that the values before it can be given again. The words `none`, `absent`, and `check` are typed as they are, in lower case, and so is the `tool` of `MapScreenshot`.
+In the column "Arguments", `<…>` stands for a value which you give, and an argument in square brackets can be left out. A `|` stands between two choices, as in `<0|1>`, and `…` means that the values before it can be given again; `MapHelp` writes it as three full stops. The words `none`, `absent`, and `check` are typed as they are, in lower case, and so is the `tool` of `MapScreenshot`.
 
 The column "Kind" says what a command does to the map, and whether a [change list](/docs/modding/map-editor/api/change-lists) can hold it:
 
@@ -56,10 +56,10 @@ MapEdit: ok MapEntityRotate 6099 was="0.0000 0.0000 204.8000" now="0.0000 0.0000
 MapEdit: error MapEntityMove 999999: no entity has index 999999; nothing was changed
 ```
 
-- **An edit** responds with the values from before it as `was`, with the values after it as `now`, and with the number of steps in the history as `history`. For a rectangle, `was` and `now` hold the values row by row, or only once if all of them are the same.
+- **An edit** responds with the values from before it as `was`, with the values after it as `now`, and with the number of steps in the history as `history`. For a rectangle, `was` and `now` hold the values row by row, or only once if all of them are the same. For a very large rectangle they are a summary, which [Change Lists](/docs/modding/map-editor/api/change-lists#writing-one) explains.
 - **An edit which makes something new** responds with the values of the new thing instead of `was` and `now`.
 - **An error** explains what was wrong. Unless it says otherwise, nothing was changed.
-- **An edit or a change list which comes while somebody paints or drags with a tool** is refused, and the response says that the tool is in the middle of an action. Send it again when the stroke or the drag has ended.
+- **An edit or a change list which comes while somebody paints or drags with a tool** is refused, and the response says that the tool is in the middle of an action. Send it again when the stroke or the drag has ended. A drag with the tools for lights, sounds, occluders, and the nodes of the bots stops neither.
 - **A command which prints more,** such as `MapInfo`, prints it in lines of its own before that line. They start with `MapEdit:` as well.
 - **`NULL`** stands for a value which is not there.
 
