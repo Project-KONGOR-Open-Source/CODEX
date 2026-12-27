@@ -74,8 +74,10 @@ Send-MapEditor "MapLookAt $centreX $centreY 3000 -60"
 # 3. Write The Change List, With A Check And A Tree For Each Place On The Ring
 Send-MapEditor 'MapInfo'
 
-$index = [long] (Read-Response 'highestindex') + 1
-$list  = @('// A Ring Of Trees Around The Middle Of The Map')
+# A Map Without Entities Has No Highest Index
+$highest = Read-Response 'highestindex'
+$index   = if ($highest -eq 'NULL') { 0 } else { [long] $highest + 1 }
+$list    = @('// A Ring Of Trees Around The Middle Of The Map')
 
 foreach ($tree in 0..($trees - 1))
 {
@@ -118,7 +120,7 @@ Disconnect-ControlPlane -Connection $editor
 
 1. **Connect.** The script takes the first map editor which it finds, so have only one open.
 2. **Open the map.** The logo goes away, Caldavar loads, and the camera looks down at the river in the middle of the map.
-3. **Write the change list.** `MapInfo` gives the highest index on the map, so the numbers after it are free. `MapPointShow` gives the height of the ground at each place, because some of the trees stand in the river, which is lower. The result is a text file with two lines for each tree, along the lines of:
+3. **Write the change list.** `MapInfo` gives the highest index on the map, so the numbers after it are free. On a map without entities it gives `NULL`, and the script starts at 0. `MapPointShow` gives the height of the ground at each place, because some of the trees stand in the river, which is lower. The result is a text file with two lines for each tree, along the lines of:
 
     ```
     // A Ring Of Trees Around The Middle Of The Map
