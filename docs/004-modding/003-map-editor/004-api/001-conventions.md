@@ -21,6 +21,7 @@ This page explains what holds for all commands of the map editor, and what the w
     | [Blockers](/docs/modding/map-editor/api/blockers)                             | read and change where units can walk, and what blocks sight |
     | [Foliage](/docs/modding/map-editor/api/foliage)                               | read and change the grass and the flowers on the ground |
     | [Water](/docs/modding/map-editor/api/water)                                   | read and change rivers and lakes |
+    | [Areas](/docs/modding/map-editor/api/areas)                                   | give names to parts of the ground, such as the river and the lanes |
     | [Camera And Screenshots](/docs/modding/map-editor/api/camera-and-screenshots) | move the camera, take pictures, and limit how far players can look |
     | [Change Lists](/docs/modding/map-editor/api/change-lists)                     | apply many edits as one |
 </div>

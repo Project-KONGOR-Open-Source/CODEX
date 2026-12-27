@@ -38,14 +38,14 @@ MapTileCliff 284 54 0
 - **Lines which start with `//`** are comments, and empty lines are ignored.
 - **Only the double quote is special.** An argument with a space in it needs double quotes, and a double quote inside such an argument is written twice, as in `MapEntitySet 0 name "the ""old"" oak"`. The other [special characters](/docs/modding/map-editor/control-plane#special-characters) of the console have no meaning in a list.
 - **Only edits and checks** can be in the list. It cannot load or save a map, or move the camera.
-- **A check comes first.** Before the first edit of anything which is already on the map, a line has to check what is there. For heights, colours, blockers, foliage, and water, the check names the same rectangle as the edit. For `MapTileTextureFill`, each tile of the rectangle needs a `MapExpectTileTexture` of its own. Before a new entity, a line has to check that its index is `absent`. This way, a list which was written for another version of the map stops, and does not change the wrong thing.
-- **All numbers are written out.** `ground` and `keep` are not allowed, and `MapEntityCreate` needs an index, so that the list does the same thing every time.
+- **A check comes first.** Before the first edit of anything which is already on the map, a line has to check what is there. For heights, colours, blockers, foliage, water, and areas, the check names the same rectangle as the edit. For `MapTileTextureFill`, each tile of the rectangle needs a `MapExpectTileTexture` of its own. Before a new entity or a new area, a line has to check that its index or its number is `absent`. This way, a list which was written for another version of the map stops, and does not change the wrong thing.
+- **All numbers are written out.** `ground` and `keep` are not allowed, `MapEntityCreate` needs an index, and `MapAreaDefine` needs a number, so that the list does the same thing every time.
 
 The responses of the read commands and of the edits hold the values in the form in which a list takes them, so a list can be put together from edits which you tried by hand.
 
 ### A List For A New Map
 
-A list which builds a map from nothing starts with the line `// MapEdit: new`. It then needs no checks for the ground, because the ground of a new map is known. New entities and the camera bounds still need theirs. Such a list only runs on a map which `MapNew` has just made.
+A list which builds a map from nothing starts with the line `// MapEdit: new`. It then needs no checks for the ground, because the ground of a new map is known. New entities, new areas, and the camera bounds still need theirs. Such a list only runs on a map which `MapNew` has just made.
 
 ## Running One
 
