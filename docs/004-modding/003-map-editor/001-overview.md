@@ -18,6 +18,8 @@ There are three ways to use the commands, and each builds on the one before it:
 
 An edit made by a command joins the same history as one made by hand, so Ctrl+Z undoes it, and it is saved in the same way.
 
+Ramps and whole cliffs, lights, sounds, occluders, and the nodes of the bots are made with the tools of the map editor, on the same map. These edits join the same history, apart from lights and occluders, which Ctrl+Z does not undo.
+
 ## Opening The Map Editor
 
 Press **Open Map Editor** in [WILLOWMAKER](/docs/utilities/willowmaker). WILLOWMAKER opens the map editor with its control plane on.

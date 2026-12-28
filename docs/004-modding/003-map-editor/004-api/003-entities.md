@@ -45,8 +45,8 @@ The line `entitystate` is about the map editor and not about the map: `linked` i
 ### Making An Entity
 
 - **The type** is one of those which `MapList entitytypes` prints.
-- **The index** can be left out, and the entity then gets the lowest one which is free. In a change list it has to be given.
-- **The height** can be `ground`, which stands for the height of the ground at that place. `MapEntityMove` also takes `keep`, which leaves the height as it is. A change list takes only numbers.
+- **The index** can be left out, and the entity then gets the lowest one which is free. In a change list it has to be given. One which you give has to be free, and it can only be higher than the highest one on the map up to a limit, which the response names if you pass it.
+- **The height** can be `ground`, which stands for the height of the ground at that place, or `keep`. For `MapEntityMove`, `keep` leaves the height as it is, and for `MapEntityCreate` it means the same as `ground`. A change list takes only numbers.
 - **Creatures, buildings, and other units** have a model and a scale of their own, so give `-` for both:
 
 ```
@@ -85,11 +85,11 @@ MapEdit: ok MapEntitySet 6099 name was="NULL" now="the old rock" history="4"
 ## Checking
 
 <div align="center">
-    | Command                | Arguments                                                         | Kind  | What It Checks |
+    | Command                | Arguments                                                         | Kind  | What It Does |
     |:-----------------------|:------------------------------------------------------------------|:-----:|:----|
-    | `MapExpectEntity`      | `<index> <type> <model> <x> <y> <z> <pitch> <roll> <yaw> <scale>` | check | that the entity exists and has these values |
-    | `MapExpectEntity`      | `<index> absent`                                                  | check | that no entity has the index |
-    | `MapExpectEntityField` | `<index> <key> <value>`                                           | check | that a field, as `MapEntitySet` names it, has the value |
+    | `MapExpectEntity`      | `<index> <type> <model> <x> <y> <z> <pitch> <roll> <yaw> <scale>` | check | checks that the entity exists and has these values |
+    | `MapExpectEntity`      | `<index> absent`                                                  | check | checks that no entity has the index |
+    | `MapExpectEntityField` | `<index> <key> <value>`                                           | check | checks that a field, as `MapEntitySet` names it, has the value |
 </div>
 
 A check which fails explains what it found:
