@@ -63,7 +63,7 @@ The maps of the game use names which end in `.wav`. The game then plays the `.og
 ## Good To Know
 
 - **The distance is measured on the map,** from the middle of the player's screen to the sound. The height of a sound does not make it louder or quieter. The sound is loudest where it is, and gets quieter evenly up to its falloff.
-- **The game plays a sound at half its volume,** and the map editor plays it at its full volume. Do not be surprised that it is louder in the map editor.
+- **The game plays a sound at half its volume,** and the map editor plays it at its full volume. The map editor measures the distance from its camera, so a sound with a small falloff can be silent there although it is in view.
 - **The map editor plays the sounds only while the tool for sounds is selected.** `MapToolSelect sound` selects it. The tool also shows each sound as a small model, with a ring around it at the distance of its falloff.
 - **A sound needs a file.** `MapSoundCreate` and `MapSoundSet` refuse a name for which the game has no file. The tool for sounds makes a sound without a file, which stays silent until its panel gets a name, and some maps of the game have names without a file as well. `MapExpectSound` takes such a name as it is printed, with `NULL` for no name, and `MapSoundDelete` deletes such a sound.
 - **When a sound is deleted,** the other sounds keep their indexes. The next sound which is made without an index gets the one which is free.
