@@ -92,6 +92,12 @@ MapEdit: error MapEntityMove: <x>: "8983.6311" is held as 8983.6309; give that v
 MapEdit: error MapHeight: <height>: "10.001" is not a multiple of 1/256, the steps of the ground's heights; give 10.0; nothing was changed
 ```
 
+Some large numbers with decimals can be saved, but come back a little different when the map is opened again. A light or a sound with such a falloff is refused as well:
+
+```
+MapEdit: error MapLightSet 0: a load of the saved map would read 1024.2723 as 1024.2721; the nearest number which it gives back is 1024.2731; nothing was changed
+```
+
 Whole numbers are the easiest. A number from a response can be given back to a check, and to an edit as well, apart from the few values which a map can hold and no edit sets. The pages name them. Write decimals with a point, and write no exponent and no plus sign.
 
 ## Names And Files

@@ -49,7 +49,7 @@ MapEdit: ok MapLightShow lights="2"
     | `index`                | the number of the light; without it, `MapLightCreate` takes the lowest number which is free |
 </div>
 
-All values have up to four decimals.
+All values have up to four decimals. A falloff which would change when the map is opened again is [refused](/docs/modding/map-editor/api/conventions#numbers).
 
 Between the start and the end of its falloff, a light gets weaker evenly. On the ground, a light looks smaller than its end says, because its rim is dark. Both lights in this picture are white, have the same height, and start at 0. The left one ends at 300, and the right one at 600:
 

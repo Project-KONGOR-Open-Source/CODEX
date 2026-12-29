@@ -50,7 +50,7 @@ MapEdit: ok MapSoundShow sounds="2"
     | `index`                            | the number of the sound; without it, `MapSoundCreate` takes the lowest number which is free |
 </div>
 
-The pauses are whole numbers. All other values have up to four decimals.
+The pauses are whole numbers. All other values have up to four decimals. A falloff which would change when the map is opened again is [refused](/docs/modding/map-editor/api/conventions#numbers).
 
 ## Which File To Choose
 
