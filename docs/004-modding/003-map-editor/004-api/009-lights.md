@@ -51,7 +51,7 @@ MapEdit: ok MapLightShow lights="2"
 
 All values have up to four decimals.
 
-Between the start and the end of its falloff, a light gets weaker evenly. Both lights in this picture are white, have the same height, and start at 0. The left one ends at 300, and the right one at 600:
+Between the start and the end of its falloff, a light gets weaker evenly. On the ground, a light looks smaller than its end says, because its rim is dark. Both lights in this picture are white, have the same height, and start at 0. The left one ends at 300, and the right one at 600:
 
 ![Two white lights above snow in the dark, of which the right one reaches twice as far as the left one](./009-lights.png)
 
