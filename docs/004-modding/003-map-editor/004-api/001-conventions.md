@@ -23,6 +23,7 @@ This page explains what holds for all commands of the map editor, and what the w
     | [Water](/docs/modding/map-editor/api/water)                                   | read and change rivers and lakes |
     | [Areas](/docs/modding/map-editor/api/areas)                                   | give names to parts of the ground, such as the river and the lanes |
     | [Lights](/docs/modding/map-editor/api/lights)                                 | place lights above the ground, and set their colour and how far they reach |
+    | [Sounds](/docs/modding/map-editor/api/sounds)                                 | place sounds on the map, such as water and birds, and set how loud they are and how far they are heard |
     | [Camera And Screenshots](/docs/modding/map-editor/api/camera-and-screenshots) | move the camera, select a tool, take pictures, and limit how far players can look |
     | [Change Lists](/docs/modding/map-editor/api/change-lists)                     | apply many edits as one |
 </div>
@@ -60,7 +61,7 @@ MapEdit: error MapEntityMove 999999: no entity has index 999999; nothing was cha
 - **An edit** responds with the values from before it as `was`, with the values after it as `now`, and with the number of steps in the history as `history`. For a rectangle, `was` and `now` hold the values row by row, or only once if all of them are the same. For a very large rectangle they are a summary, which [Change Lists](/docs/modding/map-editor/api/change-lists#writing-one) explains.
 - **An edit which makes something new** responds with the values of the new thing instead of `was` and `now`.
 - **An error** explains what was wrong. Unless it says otherwise, nothing was changed.
-- **An edit or a change list which comes while somebody paints or drags with a tool** is refused, and the response says that the tool is in the middle of an action. Send it again when the stroke or the drag has ended. A drag with the tools for sounds, occluders, and the nodes of the bots stops neither.
+- **An edit or a change list which comes while somebody paints or drags with a tool** is refused, and the response says that the tool is in the middle of an action. Send it again when the stroke or the drag has ended. A drag with the tools for occluders and for the nodes of the bots stops neither.
 - **A command which prints more,** such as `MapInfo`, prints it in lines of its own before that line. They start with `MapEdit:` as well.
 - **`NULL`** stands for a value which is not there.
 

@@ -1,5 +1,5 @@
 ---
-sidebar_position: 11
+sidebar_position: 12
 id: change-lists
 title: Change Lists
 description: Map Editor API Change Lists
@@ -40,7 +40,7 @@ MapTileCliff 284 54 0
 - **The names of the commands** are written exactly as the tables have them, with their capital letters.
 - **Only edits and checks** can be in the list. It cannot load or save a map, or move the camera.
 - **A check comes first.** Before the first edit of anything which is already on the map, a line has to check what is there. [Checks](#checks) has the rules. This way, a list which was written for another version of the map stops, and does not change the wrong thing.
-- **All numbers are written out.** `ground` and `keep` are not allowed, `MapEntityCreate` and `MapLightCreate` need an index, and `MapAreaDefine` needs a number, so that the list does the same thing every time.
+- **All numbers are written out.** `ground` and `keep` are not allowed, `MapEntityCreate`, `MapLightCreate`, and `MapSoundCreate` need an index, and `MapAreaDefine` needs a number, so that the list does the same thing every time.
 
 The read commands print the values in the form in which a list takes them, row by row. An edit prints them in `was` and `now` in the same form, or once if all of them are the same, which a list takes as well. A list can therefore be put together from edits which you tried by hand.
 
@@ -58,10 +58,12 @@ If the values of a very large rectangle differ, `was` and `now` are a summary, s
     | `MapVertexColour`, `MapBlocker`, `MapVisionBlocker`, `MapWaterTile`, `MapWaterVertex`, `MapAreaTile` | the check of the same name, such as `MapExpectBlocker`, with the rectangle |
     | `MapFoliageTile`, `MapFoliageVertex` | the check of the same name with the rectangle and the layer |
     | `MapLightSet`, `MapLightDelete` | `MapExpectLight` with the index |
+    | `MapSoundSet`, `MapSoundDelete` | `MapExpectSound` with the index |
     | `MapCameraBounds` | `MapExpectCameraBounds` |
     | `MapEntityCreate` | `MapExpectEntity <index> absent` |
     | `MapAreaDefine` | `MapExpectArea <area> absent` |
     | `MapLightCreate` | `MapExpectLight <index> absent` |
+    | `MapSoundCreate` | `MapExpectSound <index> absent` |
 </div>
 
 - **The rectangle** of the check is the same one as that of the edit.
@@ -78,7 +80,7 @@ MapHeight 5 5 3
 
 ### A List For A New Map
 
-A list which builds a map from nothing starts with the line `// MapEdit: new`. It then needs no checks for cliffs, textures, heights, colours, blockers, foliage, water, and the areas of tiles, because a new map has the same values everywhere. New entities, new areas, new lights, and the camera bounds still need theirs, and so does an area which `MapAreaTile` gives to a tile. Such a list only runs on a map which `MapNew` has just made.
+A list which builds a map from nothing starts with the line `// MapEdit: new`. It then needs no checks for cliffs, textures, heights, colours, blockers, foliage, water, and the areas of tiles, because a new map has the same values everywhere. New entities, new areas, new lights, new sounds, and the camera bounds still need theirs, and so does an area which `MapAreaTile` gives to a tile. Such a list only runs on a map which `MapNew` has just made.
 
 ## Running One
 
