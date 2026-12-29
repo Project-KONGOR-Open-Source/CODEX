@@ -44,7 +44,7 @@ MapEdit: ok MapInfo
 
 - **`cliffsize`** is how many tiles a piece of a cliff is long and wide.
 - **`highestindex`** is the highest index of an entity, and `NULL` on a map without entities.
-- **`camerabounds`** is the part of the map in which players can move their view, and [`MapCameraBounds`](/docs/modding/map-editor/api/camera-and-screenshots#the-bounds-of-the-players-view) sets it. `gamebounds` is the part which units cannot leave.
+- **`camerabounds`** is the part of the map in which players can move their view, and [`MapCameraBounds`](/docs/modding/map-editor/api/camera-and-screenshots#the-bounds-of-the-players-view) sets it. `gamebounds` is the part which units cannot leave, and [`MapSetting`](/docs/modding/map-editor/api/settings) sets it.
 
 ## Undoing
 

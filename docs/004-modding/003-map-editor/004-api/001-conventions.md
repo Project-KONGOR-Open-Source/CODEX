@@ -24,6 +24,7 @@ This page explains what holds for all commands of the map editor, and what the w
     | [Areas](/docs/modding/map-editor/api/areas)                                   | give names to parts of the ground, such as the river and the lanes |
     | [Lights](/docs/modding/map-editor/api/lights)                                 | place lights above the ground, and set their colour and how far they reach |
     | [Sounds](/docs/modding/map-editor/api/sounds)                                 | place sounds on the map, such as water and birds, and set how loud they are and how far they are heard |
+    | [Settings](/docs/modding/map-editor/api/settings)                             | set the name, the teams, the music, and the bounds of the map, and its light, its sky, and its clouds |
     | [Camera And Screenshots](/docs/modding/map-editor/api/camera-and-screenshots) | move the camera, select a tool, take pictures, and limit how far players can look |
     | [Change Lists](/docs/modding/map-editor/api/change-lists)                     | apply many edits as one |
 </div>
@@ -92,7 +93,7 @@ MapEdit: error MapEntityMove: <x>: "8983.6311" is held as 8983.6309; give that v
 MapEdit: error MapHeight: <height>: "10.001" is not a multiple of 1/256, the steps of the ground's heights; give 10.0; nothing was changed
 ```
 
-Some large numbers with decimals can be saved, but come back a little different when the map is opened again. A light or a sound with such a falloff is refused as well:
+Some large numbers with decimals can be saved, but come back a little different when the map is opened again. A light or a sound with such a falloff is refused as well, and so is such a number in a setting of the map:
 
 ```
 MapEdit: error MapLightSet 0: a load of the saved map would read 1024.2723 as 1024.2721; the nearest number which it gives back is 1024.2731; nothing was changed

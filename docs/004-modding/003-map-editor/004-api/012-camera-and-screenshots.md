@@ -1,5 +1,5 @@
 ---
-sidebar_position: 11
+sidebar_position: 12
 id: camera-and-screenshots
 title: Camera And Screenshots
 description: Map Editor API Camera And Screenshots
@@ -47,3 +47,5 @@ These commands show you an edit, or show it to somebody who is not at the screen
     | `MapCameraBounds`       | `<left> <top> <right> <bottom>` | edit  | sets the part of the map in which players can move their view, in game units |
     | `MapExpectCameraBounds` | `<left> <top> <right> <bottom>` | check | checks that the bounds have these values |
 </div>
+
+The bounds can go past the edges of the map, by up to half the width of the map. [`MapSetting camerabounds`](/docs/modding/map-editor/api/settings) sets them as well.

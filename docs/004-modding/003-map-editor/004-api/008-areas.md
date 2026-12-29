@@ -74,7 +74,7 @@ MapEdit: ok MapAreaShow areas="2"
 </div>
 
 - Heroes and items can use any other flag, so a mod can have flags of its own. A flag has lower case letters, digits, `_`, `-`, and `.` only, and an area cannot have the same flag twice.
-- `outofbounds` works on maps which have the setting `tiledbounds`. A new map does not have it, and the map editor has no way to turn it on.
+- `outofbounds` works on maps which have the [setting](/docs/modding/map-editor/api/settings) `tiledbounds`. A new map does not have it, and `MapSetting tiledbounds true` turns it on.
 - The order of the flags does not matter.
 - A response writes the flags with a space after each comma. Give them without the space, or in double quotes.
 - A response shows `NULL` for an area without flags, and the commands take `NULL` as well as `""`.

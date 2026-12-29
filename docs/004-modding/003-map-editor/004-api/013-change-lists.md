@@ -1,5 +1,5 @@
 ---
-sidebar_position: 12
+sidebar_position: 13
 id: change-lists
 title: Change Lists
 description: Map Editor API Change Lists
@@ -59,7 +59,9 @@ If the values of a very large rectangle differ, `was` and `now` are a summary, s
     | `MapFoliageTile`, `MapFoliageVertex` | the check of the same name with the rectangle and the layer |
     | `MapLightSet`, `MapLightDelete` | `MapExpectLight` with the index |
     | `MapSoundSet`, `MapSoundDelete` | `MapExpectSound` with the index |
-    | `MapCameraBounds` | `MapExpectCameraBounds` |
+    | `MapSetting` | `MapExpectSetting` with the setting |
+    | `MapVar` | `MapExpectVar` with the variable |
+    | `MapCameraBounds` | `MapExpectCameraBounds`, or `MapExpectSetting camerabounds` |
     | `MapEntityCreate` | `MapExpectEntity <index> absent` |
     | `MapAreaDefine` | `MapExpectArea <area> absent` |
     | `MapLightCreate` | `MapExpectLight <index> absent` |
@@ -80,7 +82,7 @@ MapHeight 5 5 3
 
 ### A List For A New Map
 
-A list which builds a map from nothing starts with the line `// MapEdit: new`. It then needs no checks for cliffs, textures, heights, colours, blockers, foliage, water, and the areas of tiles, because a new map has the same values everywhere. New entities, new areas, new lights, new sounds, and the camera bounds still need theirs, and so does an area which `MapAreaTile` gives to a tile. Such a list only runs on a map which `MapNew` has just made.
+A list which builds a map from nothing starts with the line `// MapEdit: new`. It then needs no checks for cliffs, textures, heights, colours, blockers, foliage, water, and the areas of tiles, because a new map has the same values everywhere. New entities, new areas, new lights, new sounds, and the settings of the map still need theirs, and so does an area which `MapAreaTile` gives to a tile. Such a list only runs on a map which `MapNew` has just made.
 
 ## Running One
 
