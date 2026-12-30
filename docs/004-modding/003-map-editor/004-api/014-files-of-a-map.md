@@ -105,10 +105,10 @@ MapEdit: damaged file="heightmap"
 MapEdit: damaged file="resources/sounds/waterfall.ogg"
 ```
 
-A name which starts with `resources` is a file which the map brings. Its path for the commands is the rest of the name, here `/sounds/waterfall.ogg`. Any other name, such as `heightmap`, is a part of the map itself. The line `MapEdit: damaged list="incomplete"` means that the list of the files in the map is damaged, so other files can be lost which are not named.
+This includes a file which can still be read but whose checksum is wrong. A name which starts with `resources` is a file which the map brings. Its path for the commands is the rest of the name, here `/sounds/waterfall.ogg`. Any other name, such as `heightmap`, is a part of the map itself. The line `MapEdit: damaged list="incomplete"` means that the list of the files in the map is damaged, so other files can be lost which are not named.
 
-As long as something is damaged, the map editor does not save the map over its own file, because the damaged part would be lost for good. `MapSave`, `MapImportFile`, and `MapDeleteImportedFile` are refused, and the response names the damaged files and the reason. There are three ways to continue:
+As long as something is damaged, the map editor does not save the map over its own file, because the damaged part would be lost for good. `MapSave` under the same name is refused, and so is an import or a delete after which something would still be damaged. The response names the damaged files and the reason. There are three ways to continue, and the first two are for files which the map brings:
 
-- **Import the damaged file again** under the same path, if you still have it and nothing else is damaged.
-- **Delete the damaged files** which the map brings, all of them with a single `MapDeleteImportedFile`.
-- **Save the map under another name** with `MapSave`. This works for all damage, also for a part of the map itself. The new map lacks what was damaged, the response names what was left out, and the old file stays as it is.
+- **Import the damaged file again** under the same path, if it is the only one.
+- **Delete the damaged files,** all of them with a single `MapDeleteImportedFile`.
+- **Save the map under another name** with `MapSave`. This works for every kind of damage, also for a part of the map itself. The new map lacks what was damaged, the response names what was left out, and the old file stays as it is.
