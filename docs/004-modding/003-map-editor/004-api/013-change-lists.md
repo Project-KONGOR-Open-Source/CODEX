@@ -82,7 +82,7 @@ MapHeight 5 5 3
 
 ### A List For A New Map
 
-A list which builds a map from nothing starts with the line `// MapEdit: new`. It then needs no checks for cliffs, textures, heights, colours, blockers, foliage, water, and the areas of tiles, because a new map has the same values everywhere. New entities, new areas, new lights, new sounds, and the settings of the map still need theirs, and so does an area which `MapAreaTile` gives to a tile. Such a list only runs on a map which `MapNew` has just made.
+A list which builds a map from nothing starts with the line `// MapEdit: new`. It then needs no checks for cliffs, textures, heights, colours, blockers, foliage, water, and the areas of tiles, because a new map has the same values everywhere. New entities, new areas, new lights, new sounds, and the settings and variables of the map still need theirs, and so does an area which `MapAreaTile` gives to a tile. Such a list only runs on a map which `MapNew` has just made.
 
 ## Running One
 

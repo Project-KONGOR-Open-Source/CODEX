@@ -75,7 +75,7 @@ The two print no line which starts with `MapEdit:`. `MapInfo` prints where the h
     | `textures`    | textures of the ground, each with its normal map |
     | `materials`   | material files |
     | `foliage`     | textures of grass and other foliage |
-    | `skies`       | skies |
+    | `skies`       | the skins of a model for the sky, which the game does not have; `MapList materials /world/sky` prints the materials for the sky |
     | `sounds`      | sound files |
     | `effects`     | effect files |
     | `brushes`     | the brushes of the tools |

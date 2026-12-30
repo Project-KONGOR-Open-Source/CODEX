@@ -38,7 +38,7 @@ The map editor explains its own commands too, always for the version which you h
     | `MapHelp` | `[<command>]` | control | prints every command with its arguments and its meaning, or only the one which is named |
 </div>
 
-In the column "Arguments", `<…>` stands for a value which you give, and an argument in square brackets can be left out. A `|` stands between two choices, as in `<0|1>`, and `…` means that the values before it can be given again; `MapHelp` writes it as three full stops. The words `none`, `absent`, and `check` are typed as they are, in lower case, and so is the `tool` of `MapScreenshot`.
+In the column "Arguments", `<…>` stands for a value which you give, and an argument in square brackets can be left out. A `|` stands between two choices, as in `<0|1>`, and `…` means that the values before it can be given again; `MapHelp` writes it as three full stops. The words `none`, `absent`, `check`, `ground`, `keep`, `true`, and `false` are typed as they are, in lower case, and so is the `tool` of `MapScreenshot`. `NULL`, which stands for a value which is not there, is typed in capitals.
 
 The column "Kind" says what a command does to the map, and whether a [change list](/docs/modding/map-editor/api/change-lists) can hold it:
 
@@ -104,7 +104,7 @@ Whole numbers are the easiest. A number from a response can be given back to a c
 
 ## Names And Files
 
-- **An index** is the number of an entity. No two entities of a map have the same one, and an entity keeps its index as long as it exists.
+- **An index** is the number of an entity, a light, or a sound. Each of the three kinds is numbered separately, so a map can have an entity 0, a light 0, and a sound 0. An index stays the same as long as the entity, the light, or the sound exists.
 - **Files of the game** are named by their paths, such as `/world/props/trees/t_1/model.mdf`. [`MapList`](/docs/modding/map-editor/api/maps#finding-names) finds them.
 - **Names of maps** have lower case letters, digits, and `_` only.
 - **An argument with a space in it** goes into double quotes.
