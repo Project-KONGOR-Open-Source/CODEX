@@ -27,6 +27,7 @@ This page explains what holds for all commands of the map editor, and what the w
     | [Settings](/docs/modding/map-editor/api/settings)                             | set the name, the teams, the music, and the bounds of the map, and its light, its sky, and its clouds |
     | [Camera And Screenshots](/docs/modding/map-editor/api/camera-and-screenshots) | move the camera, select a tool, take pictures, and limit how far players can look |
     | [Change Lists](/docs/modding/map-editor/api/change-lists)                     | apply many edits as one |
+    | [Files Of A Map](/docs/modding/map-editor/api/files-of-a-map)                 | give the map files of its own, such as textures, sounds, and a picture for the minimap |
 </div>
 
 The map editor explains its own commands too, always for the version which you have:
