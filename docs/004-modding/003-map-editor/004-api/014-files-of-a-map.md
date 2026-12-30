@@ -105,10 +105,19 @@ MapEdit: damaged file="heightmap"
 MapEdit: damaged file="resources/sounds/waterfall.ogg"
 ```
 
-This includes a file which can still be read but whose checksum is wrong. A name which starts with `resources` is a file which the map brings. Its path for the commands is the rest of the name, here `/sounds/waterfall.ogg`. Any other name, such as `heightmap`, is a part of the map itself. The line `MapEdit: damaged list="incomplete"` means that the list of the files in the map is damaged, so other files can be lost which are not named.
+This includes a file which can still be read but whose checksum is wrong. A name which starts with `resources` is a file which the map brings. Its path for the commands is the rest of the name, here `/sounds/waterfall.ogg`. Any other name, such as `heightmap`, is a part of the map itself, or a file which another program has put there, such as `readme.txt`. The line `MapEdit: damaged list="incomplete"` means that the list of the files in the map is damaged, so other files can be lost which are not named. It also appears when two files have the same name apart from capital letters, because the game reads only the first of them.
 
 As long as something is damaged, the map editor does not save the map over its own file, because the damaged part would be lost for good. `MapSave` under the same name is refused, and so is an import or a delete after which something would still be damaged. The response names the damaged files and the reason. There are three ways to continue, and the first two are for files which the map brings:
 
 - **Import the damaged file again** under the same path, if it is the only one.
 - **Delete the damaged files,** all of them with a single `MapDeleteImportedFile`.
-- **Save the map under another name** with `MapSave`. This works for every kind of damage, also for a part of the map itself. The new map lacks what was damaged, the response names what was left out, and the old file stays as it is.
+- **Save the map under another name** with `MapSave`. This works for every kind of damage, also for a part of the map itself. The old file stays as it is, until you save a map under the old name, which replaces the file as for any other map.
+
+The response to such a save names what the new map lacks:
+
+```
+MapEdit: leftout file="heightmap"
+MapEdit: leftout file="resources/sounds/waterfall.ogg"
+```
+
+Without its `heightmap`, the new map has flat ground. A part of the map which can still be read is saved as it was read, so it is not named here. The line `MapEdit: leftout list="incomplete"` stands for files which could not be named.
