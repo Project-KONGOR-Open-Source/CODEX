@@ -24,7 +24,7 @@ This puts a sound of yours into a map and plays it in the middle. Copy the file 
 ```
 MapNew example 5 64
 MapImportFile ~/waterfall.ogg /sounds/waterfall.ogg
-MapEdit: ok MapImportFile saved the whole map path="/sounds/waterfall.ogg" was="NULL" now="48213" name="map_example" archive="C:/Games/HON/game/maps/map_example.s2z"
+MapEdit: ok MapImportFile saved the whole map path="/sounds/waterfall.ogg" was="NULL" now="48213" name="map_example" archive="<game-client-directory>/game/maps/map_example.s2z"
 MapSoundCreate 1024 1024 100 /sounds/waterfall.ogg 1 1200 0 0
 ```
 
