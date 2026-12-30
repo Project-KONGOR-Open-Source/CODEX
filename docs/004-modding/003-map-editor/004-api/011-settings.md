@@ -38,21 +38,34 @@ MapEdit: ok MapSetting music was="NULL" now="/music/grimm/track_01.mp3 /music/gr
 MapEdit: ok MapVar gfx_clouds was="false" now="true" history="4"
 ```
 
+`MapSettingsShow` prints one line for each value, and these are some of them:
+
+```
+MapEdit: setting name="name" value="The Old Forest"
+MapEdit: setting name="maxplayers" value="5"
+MapEdit: setting name="gameboundsleft" value="0.0000"
+MapEdit: setting name="music1" value="/music/grimm/track_01.mp3"
+MapEdit: var name="gfx_clouds" value="true"
+MapEdit: ok MapSettingsShow settings="29" variables="104"
+```
+
+Each edge of the bounds, each side of the padding, and each piece of music has a line and a name of its own there, such as `gameboundsleft` and `music1`. `MapSetting` and `MapExpectSetting` take the names of the table below. `MapList settings` prints the values under these names, with all values of a setting in one line.
+
 ## The Settings Of The Map
 
 <div align="center">
     | Setting             | Values                                                      | What It Does In The Game |
     |:--------------------|:------------------------------------------------------------|:----|
-    | `name`              | a text, which cannot be empty                               | the name of the map |
-    | `maxplayers`        | 2 to 32                                                     | the number of players in one team, not in the whole match |
+    | `name`              | a text, which cannot be empty                               | the name of the map which the lobby and the replay show; the lists of maps use the name of the file |
+    | `maxplayers`        | 2 to 32                                                     | the largest number of players in one team, not in the whole match; a match which asks for no size gets this one |
     | `gamebounds`        | `<left> <top> <right> <bottom>`, in game units              | the part of the map which units cannot leave; it lies on the map |
     | `camerabounds`      | `<left> <top> <right> <bottom>`, in game units              | the part of the map in which players can move their view; it can go past the edges of the map, by up to half the width of the map |
-    | `tiledbounds`       | `true` or `false`                                           | whether the property `outofbounds` of an [area](/docs/modding/map-editor/api/areas) works; with `false`, it does nothing |
-    | `minimappadding`    | `<top> <right> <bottom> <left>`, as parts of the minimap    | how much room the icons leave free at each side of the minimap |
+    | `tiledbounds`       | `true` or `false`                                           | whether the flag `outofbounds` of an [area](/docs/modding/map-editor/api/areas) works; with `false`, it does nothing |
+    | `minimappadding`    | `<top> <right> <bottom> <left>`, each as a part of the map  | how much of the map the minimap leaves out at each side; the rest fills the minimap |
     | `music`             | one file or more, or `NULL` for none                        | the music which plays during a match; a single file is repeated |
-    | `musicshuffle`      | `true` or `false`                                           | whether the pieces of music play in a random order |
+    | `musicshuffle`      | `true` or `false`                                           | whether the pieces of music play in a random order; a new map has `true` |
     | `modifiers`         | names with commas between them, or `NULL`                   | turns on special rules of the game, such as `caldavar_map` |
-    | `lanes`             | names with commas between them, or `NULL`                   | the lanes which the game offers to the players, such as `top,middle,bottom` |
+    | `lanes`             | some or all of `top,middle,bottom`, or `NULL`               | the lanes which the hero Skrap can choose for the ability Unleash Vorax |
     | `dev`               | `true` or `false`                                           | marks a map which is not finished: the lists of maps do not show it, and public servers do not accept it |
     | `image`             | a file, or `NULL`                                           | nothing |
     | `minplayersperteam` | 0 to 8                                                      | nothing |
@@ -61,13 +74,13 @@ MapEdit: ok MapVar gfx_clouds was="false" now="true" history="4"
 
 - **The last three** are saved with the map, but the game does not use them.
 - **`modifiers` and `lanes`** have a comma between two names and no space, because a space becomes a part of the name.
-- **`music`** takes files which the game has, and `MapList sounds /music` prints them. A name with a `%`, which stands for numbered files in a sound of the map, is refused here. Some maps of the game name files which the game no longer has. `MapExpectSetting` takes such a name as it is printed.
+- **`music`** takes files which the game has, and `MapList sounds /music` prints them. A name with a `%`, which stands for numbered files in a sound of the map, is refused here. Some maps of the game name files which the game no longer has. `MapExpectSetting` takes such a name as it is printed. A name with a space is printed in double quotes.
 - **`size`, `scale`, `texeldensity`, `cliffsize`, and `texturescale`** are chosen when `MapNew` makes the map. `MapSettingsShow` prints them and `MapExpectSetting` checks them, but `MapSetting` cannot change them.
 - **[`MapCameraBounds`](/docs/modding/map-editor/api/camera-and-screenshots#the-bounds-of-the-players-view)** does the same as `MapSetting camerabounds`.
 
 ## The Look Of The Map
 
-`MapList settings` prints all variables. These are the ones which most maps need:
+`MapList settings` prints every variable with its value. These are the ones which most maps need:
 
 <div align="center">
     | Variables                                                         | Values                        | What They Change |
@@ -83,7 +96,12 @@ MapEdit: ok MapVar gfx_clouds was="false" now="true" history="4"
     | `gfx_cloudScale`, `gfx_cloudSpeedX`, `gfx_cloudSpeedY`            | numbers                       | how large these shadows are, and how fast they move |
     | `gfx_fogType`                                                     | 0 to 4                        | how the fog gets thicker with the distance; 0 is no fog |
     | `cg_worldAmbientSound`, `cg_worldAmbientSoundVolume`              | a sound file, and 0 to 1      | the background sound of the whole map, and how loud it is |
+    | `sv_worldMapGameModes`                                            | names, separated by commas    | the modes in which the map can be played |
+    | `sv_worldDefaultGameMode`                                         | the name of a mode            | the mode of a match which asks for none, or for one in which the map cannot be played |
 </div>
+
+- **A variable** is set as a whole, so a part of it, such as `scene_terrainSunColor.r`, is refused. `NULL` is the empty value of a variable which holds a text or a file. `MapVar` does not check the ranges in this table.
+- **A mode** has a long and a short name, such as `botmatch` and `bm`. Give both in `sv_worldMapGameModes`, as the maps of the game do.
 
 ### Colours In A Match
 
@@ -109,24 +127,25 @@ MapVar scene_terrainSunColor 0.2 0.3 0.6
 MapVar tod_terrainSunColor3 0.2 0.3 0.6
 ```
 
-This also applies to `scene_terrainAmbientColor`, `scene_entitySunColor`, `scene_entityAmbientColor`, `scene_brightMin`, `scene_brightMax`, and `scene_brightScale`. When you choose a time of the day in the panel of the map editor, it copies the colours of this time to the `scene_` variables, and they are saved with the map.
+This also applies to `scene_terrainAmbientColor`, `scene_entitySunColor`, `scene_entityAmbientColor`, `scene_brightMin`, `scene_brightMax`, and `scene_brightScale`. When you choose a time of the day in the panel of the map editor, it copies the four colours of this time to the `scene_` variables, and they are saved with the map.
 
 ### Sky, Fog, And Clouds
 
-- **The sky** is a picture on all sides of the map. Players mostly look down, so they see it past the edges of the map, which are black without a sky. `MapList materials /world/sky` prints the materials for it. A new map has the name of a material which the game does not have, so its sky stays black until you choose another one:
+- **The sky** is a picture on all sides of the map. Players mostly look down, so they see it past the edges of the map, which are black without a sky. The map editor shows the colour of the variable `scene_bgColor` there, which is black on a new map. A player can turn the sky off in the options. `MapList materials /world/sky` prints the materials for it. A new map has the name of a material which the game does not have, so its sky stays black until you choose another one:
 
 ```
 MapVar scene_skyboxMaterial /world/sky/legion/legion.material
 MapVar scene_drawSkybox true
 ```
 
-- **The other variables of the sky** do nothing, because the game has no models for them. These are the ones for the moon, the lightning, the wind, the picture of the sun, and the clouds in the sky.
+- **The other variables of the sky** do nothing, because the game has no models for them. These are the ones for a sky which is made of a model, such as `scene_drawSky` and `scene_skySkin`, and the ones for the moon, the lightning, the wind, and the picture of the sun.
 - **Fog is made with entities** of the type `Prop_Fog`, which have the colour, the thickness, and the distances of the fog around them. `gfx_fogType` has to be more than 0. The variables `gfx_fogColor`, `gfx_fogNear`, `gfx_fogFar`, `gfx_fogDensity`, and `gfx_fogScale` do nothing.
-- **Not every player sees the shadows of the clouds.** They are drawn with Direct3D 9, and not with OpenGL 2.
+- **Only players with Direct3D 9 see the shadows of the clouds.** OpenGL 2 does not draw them.
 
 ## Good To Know
 
-- **The rules of a match are not here.** Gold, experience, and the time until a hero is back are in the file `map_settings.cfg`, which is a part of the map, and these commands do not change it.
+- **The rules of a match,** such as gold, experience, and the time until a hero is back, are in the file `map_settings.cfg`, which is a part of the map. [Files Of A Map](/docs/modding/map-editor/api/files-of-a-map#the-rules-of-a-map) explains how to change it.
+- **`set <variable> <value>`** in the console changes a variable of the map as well, and so do the sliders of the panels. The next save keeps the new value, but it is no step in the history.
 - **Some large numbers with decimals are refused,** because they would come back a little different when the map is opened again. The response gives a number close to it which works, and [Numbers](/docs/modding/map-editor/api/conventions#numbers) explains it.
 - **The background sound** plays in the map editor while the tool for sounds is selected. Select the tool again to hear a new one. A name for which the game has no file is refused, and `NULL` stands for no sound.
 - **Foliage on steep ground:** `vid_foliageMaxSlope` is the steepest ground on which foliage grows. A new value shows when the map is opened again, or where the ground is changed next.
