@@ -100,7 +100,7 @@ Each edge of the bounds, each side of the padding, and each piece of music has a
     | `sv_worldDefaultGameMode`                                         | the name of a mode            | the mode of a match which asks for none, or for one in which the map cannot be played |
 </div>
 
-- **A variable** is set as a whole, so a part of it, such as `scene_terrainSunColor.r`, is refused. `NULL` is the empty value of a variable which holds a text or a file. `MapVar` does not check the ranges in this table.
+- **A variable** is set as a whole, so a part of it, such as `scene_terrainSunColor.r`, is refused. `NULL` is the empty value of a variable which holds a text or a file. `MapVar` does not check the ranges of `gfx_fogType` and `cg_worldAmbientSoundVolume`.
 - **A mode** has a long and a short name, such as `botmatch` and `bm`. Give both in `sv_worldMapGameModes`, as the maps of the game do.
 
 ### Colours In A Match
