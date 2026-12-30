@@ -61,7 +61,7 @@ MapEdit: ok MapVar gfx_clouds was="false" now="true" history="4"
 
 - **The last three** are saved with the map, but the game does not use them.
 - **`modifiers` and `lanes`** have a comma between two names and no space, because a space becomes a part of the name.
-- **`music`** takes files which the game has, and `MapList sounds /music` prints them. Some maps of the game name files which the game no longer has. `MapExpectSetting` takes such a name as it is printed.
+- **`music`** takes files which the game has, and `MapList sounds /music` prints them. A name with a `%`, which stands for numbered files in a sound of the map, is refused here. Some maps of the game name files which the game no longer has. `MapExpectSetting` takes such a name as it is printed.
 - **`size`, `scale`, `texeldensity`, `cliffsize`, and `texturescale`** are chosen when `MapNew` makes the map. `MapSettingsShow` prints them and `MapExpectSetting` checks them, but `MapSetting` cannot change them.
 - **[`MapCameraBounds`](/docs/modding/map-editor/api/camera-and-screenshots#the-bounds-of-the-players-view)** does the same as `MapSetting camerabounds`.
 
@@ -127,8 +127,8 @@ MapVar scene_drawSkybox true
 ## Good To Know
 
 - **The rules of a match are not here.** Gold, experience, and the time until a hero is back are in the file `map_settings.cfg`, which is a part of the map, and these commands do not change it.
-- **Some large numbers with decimals are refused,** because they would come back a little different when the map is opened again. The response says which number is closest, and [Numbers](/docs/modding/map-editor/api/conventions#numbers) explains it.
-- **The background sound** plays in the map editor while the tool for sounds is selected. Select the tool again to hear a new one.
+- **Some large numbers with decimals are refused,** because they would come back a little different when the map is opened again. The response gives a number close to it which works, and [Numbers](/docs/modding/map-editor/api/conventions#numbers) explains it.
+- **The background sound** plays in the map editor while the tool for sounds is selected. Select the tool again to hear a new one. A name for which the game has no file is refused, and `NULL` stands for no sound.
 - **Foliage on steep ground:** `vid_foliageMaxSlope` is the steepest ground on which foliage grows. A new value shows when the map is opened again, or where the ground is changed next.
 - **In a change list,** a line has to check a setting or a variable before another line changes it, also in a list for a new map:
 
