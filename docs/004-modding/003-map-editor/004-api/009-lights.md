@@ -66,9 +66,9 @@ MapEdit: ok MapLightSet 0 was="1024.0000 1024.0000 150.0000 1.0000 0.0000 0.0000
 
 All values have up to four decimals. A falloff which would change when the map is opened again is [refused](/docs/modding/map-editor/api/conventions#numbers).
 
-Between the start and the end of its falloff, a light gets weaker evenly. On the ground, a light looks smaller than its end says, because its rim is dark. Both lights in this picture are white, have the same height, and start at 0. The left one ends at 300, and the right one at 600:
+Between the start and the end of its falloff, a light gets weaker evenly. On the ground, a light looks smaller than its end says, because its rim is dark. Both lights in this picture are white, have the same height, and start at 0. The left one ends at 300, and the right one at 600. The blue flags stand where the left light ends on the ground, and the orange flags where the right one does:
 
-![Two white lights above dark ground, of which the right one reaches twice as far as the left one](./009-lights.png)
+![Two white lights on dark ground, a small one between four blue flags and a large one between four orange flags](./009-lights.png)
 
 ## Good To Know
 
