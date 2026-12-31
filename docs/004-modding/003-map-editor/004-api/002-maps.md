@@ -44,7 +44,7 @@ MapEdit: ok MapInfo
 
 - **`cliffsize`** is how many tiles a piece of a cliff is long and wide.
 - **`highestindex`** is the highest index of an entity, and `NULL` on a map without entities.
-- **`camerabounds`** is the part of the map in which players can move their view, and [`MapCameraBounds`](/docs/modding/map-editor/api/camera-and-screenshots#the-bounds-of-the-players-view) sets it. `gamebounds` is the part which units cannot leave.
+- **`camerabounds`** is the part of the map in which players can move their view, and [`MapCameraBounds`](/docs/modding/map-editor/api/camera-and-screenshots#the-bounds-of-the-players-view) sets it. `gamebounds` is the part which units cannot leave, and [`MapSetting`](/docs/modding/map-editor/api/settings) sets it.
 
 ## Undoing
 
@@ -75,7 +75,7 @@ The two print no line which starts with `MapEdit:`. `MapInfo` prints where the h
     | `textures`    | textures of the ground, each with its normal map |
     | `materials`   | material files |
     | `foliage`     | textures of grass and other foliage |
-    | `skies`       | skies |
+    | `skies`       | the skins of a model for the sky, which the game does not have; `MapList materials /world/sky` prints the materials for the sky |
     | `sounds`      | sound files |
     | `effects`     | effect files |
     | `brushes`     | the brushes of the tools |

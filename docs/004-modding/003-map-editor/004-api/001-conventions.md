@@ -22,8 +22,12 @@ This page explains what holds for all commands of the map editor, and what the w
     | [Foliage](/docs/modding/map-editor/api/foliage)                               | read and change the grass and the flowers on the ground |
     | [Water](/docs/modding/map-editor/api/water)                                   | read and change rivers and lakes |
     | [Areas](/docs/modding/map-editor/api/areas)                                   | give names to parts of the ground, such as the river and the lanes |
+    | [Lights](/docs/modding/map-editor/api/lights)                                 | place lights above the ground, and set their colour and how far they reach |
+    | [Sounds](/docs/modding/map-editor/api/sounds)                                 | place sounds on the map, such as water and birds, and set how loud they are and how far they are heard |
+    | [Settings](/docs/modding/map-editor/api/settings)                             | set the name, the teams, the music, and the bounds of the map, and its light, its sky, and its clouds |
     | [Camera And Screenshots](/docs/modding/map-editor/api/camera-and-screenshots) | move the camera, select a tool, take pictures, and limit how far players can look |
     | [Change Lists](/docs/modding/map-editor/api/change-lists)                     | apply many edits as one |
+    | [Files Of A Map](/docs/modding/map-editor/api/files-of-a-map)                 | give the map files of its own, such as textures, sounds, and a picture for the minimap |
 </div>
 
 The map editor explains its own commands too, always for the version which you have:
@@ -34,7 +38,7 @@ The map editor explains its own commands too, always for the version which you h
     | `MapHelp` | `[<command>]` | control | prints every command with its arguments and its meaning, or only the one which is named |
 </div>
 
-In the column "Arguments", `<…>` stands for a value which you give, and an argument in square brackets can be left out. A `|` stands between two choices, as in `<0|1>`, and `…` means that the values before it can be given again; `MapHelp` writes it as three full stops. The words `none`, `absent`, and `check` are typed as they are, in lower case, and so is the `tool` of `MapScreenshot`.
+In the column "Arguments", `<…>` stands for a value which you give, and an argument in square brackets can be left out. A `|` stands between two choices, as in `<0|1>`, and `…` means that the values before it can be given again; `MapHelp` writes it as three full stops. The words `none`, `absent`, `check`, `ground`, `keep`, `true`, and `false` are typed as they are, in lower case, and so is the `tool` of `MapScreenshot`. `NULL`, which stands for a value which is not there, is typed in capitals.
 
 The column "Kind" says what a command does to the map, and whether a [change list](/docs/modding/map-editor/api/change-lists) can hold it:
 
@@ -59,7 +63,7 @@ MapEdit: error MapEntityMove 999999: no entity has index 999999; nothing was cha
 - **An edit** responds with the values from before it as `was`, with the values after it as `now`, and with the number of steps in the history as `history`. For a rectangle, `was` and `now` hold the values row by row, or only once if all of them are the same. For a very large rectangle they are a summary, which [Change Lists](/docs/modding/map-editor/api/change-lists#writing-one) explains.
 - **An edit which makes something new** responds with the values of the new thing instead of `was` and `now`.
 - **An error** explains what was wrong. Unless it says otherwise, nothing was changed.
-- **An edit or a change list which comes while somebody paints or drags with a tool** is refused, and the response says that the tool is in the middle of an action. Send it again when the stroke or the drag has ended. A drag with the tools for lights, sounds, occluders, and the nodes of the bots stops neither.
+- **An edit or a change list which comes while somebody paints or drags with a tool** is refused, and the response says that the tool is in the middle of an action. Send it again when the stroke or the drag has ended. A drag with the tools for occluders and for the nodes of the bots stops neither.
 - **A command which prints more,** such as `MapInfo`, prints it in lines of its own before that line. They start with `MapEdit:` as well.
 - **`NULL`** stands for a value which is not there.
 
@@ -90,11 +94,17 @@ MapEdit: error MapEntityMove: <x>: "8983.6311" is held as 8983.6309; give that v
 MapEdit: error MapHeight: <height>: "10.001" is not a multiple of 1/256, the steps of the ground's heights; give 10.0; nothing was changed
 ```
 
+Some large numbers with decimals can be saved, but come back a little different when the map is opened again. A light or a sound with such a falloff is refused as well, and so is such a number in a setting of the map:
+
+```
+MapEdit: error MapLightSet 0: a load of the saved map would read 1024.2723 as 1024.2721; a close number which it gives back is 1024.2731; nothing was changed
+```
+
 Whole numbers are the easiest. A number from a response can be given back to a check, and to an edit as well, apart from the few values which a map can hold and no edit sets. The pages name them. Write decimals with a point, and write no exponent and no plus sign.
 
 ## Names And Files
 
-- **An index** is the number of an entity. No two entities of a map have the same one, and an entity keeps its index as long as it exists.
+- **An index** is the number of an entity, a light, or a sound. Each of the three kinds is numbered separately, so a map can have an entity 0, a light 0, and a sound 0. An index stays the same as long as the entity, the light, or the sound exists.
 - **Files of the game** are named by their paths, such as `/world/props/trees/t_1/model.mdf`. [`MapList`](/docs/modding/map-editor/api/maps#finding-names) finds them.
 - **Names of maps** have lower case letters, digits, and `_` only.
 - **An argument with a space in it** goes into double quotes.
